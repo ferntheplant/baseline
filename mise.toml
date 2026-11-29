@@ -1,11 +1,11 @@
-# Tools Vite+ does not provide. Vite+ owns Node, from `.node-version`, and pnpm, from `devEngines`
-# in package.json (BASELINE.md, _Prerequisites_).
+# Tools Vite+ does not provide. Vite+ owns Node, from `.node-version`, pnpm, from `devEngines`
+# in package.json, and Bun (BASELINE.md, _Prerequisites_).
 [settings]
-# A Node or pnpm in someone's global mise config would otherwise sit ahead of Vite+'s on PATH
+# A Node, pnpm, or Bun in someone's global mise config would otherwise sit ahead of Vite+'s on PATH
 # inside this repo. Two tools managing one runtime can pick different versions for different
 # commands, and a pnpm 11 there crashes on pnpm 12's native binary when it switches to the
 # pinned version.
-disable_tools = ["node", "pnpm"]
+disable_tools = ["node", "pnpm", "bun"]
 
 [tools]
 # Exact, like every version in the workspace; taze bumps only what pnpm installs, so these move

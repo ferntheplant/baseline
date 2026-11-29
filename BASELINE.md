@@ -32,13 +32,13 @@ This repo's toolchain comes from [baseline](https://github.com/ferntheplant/base
 
 Install [Vite+](https://viteplus.dev/guide/) and [mise](https://mise.jdx.dev/getting-started.html), and activate mise in your shell as its guide describes, so the tools it installs are on your `PATH`.
 
-Vite+ owns Node and pnpm: it installs the Node in `.node-version` and the pnpm in `devEngines` in `package.json`. Managed mode is its default; if you have switched it off (`vp env off`), switch it back on once per machine, or a Node or pnpm installed some other way wins over the pinned ones:
+Vite+ owns Node, pnpm, and Bun: it installs the Node in `.node-version` and the pnpm in `devEngines` in `package.json`, and it supplies Bun. Managed mode is its default; if you have switched it off (`vp env off`), switch it back on once per machine, or a Node, pnpm, or Bun installed some other way wins over the pinned ones:
 
 ```bash
 vp env on
 ```
 
-[`mise.toml`](./mise.toml) disables Node and pnpm in the repo, so a version in your global mise config cannot shadow Vite+'s.
+[`mise.toml`](./mise.toml) disables Node, pnpm, and Bun in the repo, so a version in your global mise config cannot shadow Vite+'s.
 
 In each clone, install the tools [`mise.toml`](./mise.toml) names; the pre-commit hook refuses to commit until gitleaks and typos are installed:
 
