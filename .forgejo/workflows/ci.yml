@@ -6,54 +6,59 @@ on:
     branches:
       - main
 
-# A new push to a PR supersedes the run already in flight for it. Pushes to main are keyed by
-# commit instead, so every commit that lands there gets a complete run. The workflow name keeps
-# a second workflow from cancelling this one's runs.
+# A new push to a pull request replaces the run in progress for that pull request. A push to
+# main has its commit as the key, so each commit on main gets a complete run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # commitlint walks the range between base and head, so the shallow
-          # default clone is not enough.
+          # The two commit steps below read each commit of the pull request, so the shallow
+          # default clone is not sufficient.
           fetch-depth: 0
+          persist-credentials: false
 
-      # Only what CI runs; setup-vp below provides Node.
-      - name: Set up gitleaks and typos
-        uses: jdx/mise-action@v5
+      # Installs each tool in mise.toml at the version and checksum in mise.lock. Without
+      # `version`, the action gets the newest mise, so a new release of mise can change CI with no
+      # commit. Keep it at `min_version` in mise.toml.
+      - name: Install tools
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
-          install_args: gitleaks typos
+          version: 2026.11.14
 
-      - name: Scan for secrets
-        run: gitleaks git --redact --no-banner
-
-      - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1
-        with:
-          node-version-file: .node-version
-          cache: true
-
+      # mise installs pnpm. The lockfile must agree with each package.json. The `prepare` script
+      # of the root package.json patches Oxlint for the Effect rules (BASELINE.md, "Effect").
       - name: Install dependencies
-        run: vp install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
-      - name: Validate workspace
-        run: vp run ready
+      # The file checks of the git hooks on all files, then lint, tests, and the checks of the
+      # full workspace (the `ci` task in mise.toml).
+      - name: Run the checks
+        run: mise run ci
 
-      - name: Validate commit messages
-        if: github.event_name == 'pull_request'
-        run: vp exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
-
-      # Squash merges take the PR title as the commit subject, so the title has
-      # to satisfy the same rules the commits do.
-      - name: Validate PR title
+      # The step above scans only the work tree for secrets. This step also finds a secret that
+      # one commit of the pull request adds and a later commit removes.
+      - name: Scan the commits for secrets
         if: github.event_name == 'pull_request'
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | vp exec commitlint
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gitleaks git --redact --no-banner --log-opts="$BASE_SHA..$HEAD_SHA"
+
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose

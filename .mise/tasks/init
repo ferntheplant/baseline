@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+#MISE description="Make this copy of baseline a new project. Run it one time, in the new repository."
+#USAGE arg "<name>" help="The name of the project in lowercase, such as acme. The packages become @acme/root, @acme/example, and so on."
+
+# The template copies each file of baseline. This task changes what belongs to baseline itself:
+#   1. The npm scope `@baseline/` becomes `@<name>/`, in each package.json and in the source.
+#   2. The heading of AGENTS.md becomes the name.
+#   3. README.md, which describes the template, becomes a stub for the project.
+#   4. TODO.md, the list of work on baseline itself, goes away.
+#   5. This task goes away, because a second run has nothing to change.
+# `/rebaseline` excludes TODO.md and this file, so a later merge from baseline does not bring them
+# back.
+
+set -euo pipefail
+
+name="${usage_name:?}"
+cd "${BASELINE_ROOT:?}"
+
+if ! printf '%s' "$name" | grep -Eq '^[a-z0-9][a-z0-9._-]*$'; then
+  echo "init: '$name' is not a valid npm scope. Use lowercase letters, digits, '.', '_', and '-'." >&2
+  exit 1
+fi
+
+if git remote get-url origin 2>/dev/null | grep -Eq '[:/]ferntheplant/baseline(\.git)?$'; then
+  echo "init: this is the baseline repository itself. Run init in a new repository that you made from it." >&2
+  exit 1
+fi
+
+# `sed -i.bak` works with the sed of macOS and with GNU sed. The backup is then deleted.
+replace() {
+  sed -i.bak "$1" "$2"
+  rm "$2.bak"
+}
+
+grep -rlF --include='*.json' --include='*.ts' --exclude-dir=node_modules '@baseline/' \
+  package.json apps packages tools 2>/dev/null |
+  while IFS= read -r file; do
+    replace "s#@baseline/#@$name/#g" "$file"
+  done
+
+replace "1s/^# <Project>\$/# $name/" AGENTS.md
+
+cat > README.md <<README
+# $name
+
+[\`ABSTRACT.md\`](./ABSTRACT.md) says what this project is. [\`BASELINE.md\`](./BASELINE.md) says how to set up a clone, and how the tools, tasks, hooks, and CI work.
+README
+
+rm -f TODO.md
+rm -f "$0"
+rmdir .mise/tasks 2>/dev/null || true
+
+cat <<NEXT
+init: the project is now @$name. Do these steps next:
+  1. Write ABSTRACT.md: what this project is, and what it is not.
+  2. Run /rebaseline init in Claude Code. It records the baseline commit in .baseline.jsonc.
+  3. Rename or replace packages/example.
+  4. Run mise run ci, and make the first commit.
+NEXT

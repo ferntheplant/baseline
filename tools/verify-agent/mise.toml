@@ -1,0 +1,8 @@
+[tasks.test]
+extends = "ts:test"
+
+[tasks.lint]
+extends = "ts:lint"
+
+[tasks.fmt]
+extends = "ts:fmt"

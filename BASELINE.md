@@ -1,116 +1,229 @@
 # Baseline
 
-This repo's toolchain comes from [baseline](https://github.com/ferntheplant/baseline): what each piece is, how to work with it, and why it is set up this way. The file belongs to baseline, and `/rebaseline` keeps it current; the project's own documentation goes in `README.md`.
+This repo's toolchain comes from [baseline](https://github.com/ferntheplant/baseline). This file says what each part is, how to work with it, and why it is set up this way. The file belongs to baseline, and `/rebaseline` keeps it current. The project's own documentation goes in `README.md`.
+
+[mise](https://mise.jdx.dev/) installs every tool that the repository uses, at an exact version, and runs its tasks. You install mise by hand. mise installs the rest.
+
+## Set up a fresh machine or a fresh clone
+
+You need git and a network connection.
+
+1. Install mise. The [mise install guide](https://mise.jdx.dev/installing-mise.html) gives the command for each system. This repository needs the mise version in `min_version` in [`mise.toml`](./mise.toml), or a later one. `mise self-update` gets the newest version.
+2. Activate mise in your shell. The [mise guide](https://mise.jdx.dev/getting-started.html) gives the line for each shell. For zsh, add `eval "$(mise activate zsh)"` to `~/.zshrc`. Then open a new shell.
+3. Clone the repository, and go to its root.
+4. Trust the config of the repository. mise does not read the tasks and the hooks of a config before this step.
+
+   ```sh
+   mise trust
+   ```
+
+5. Install the tools, the git hooks, and the TypeScript dependencies:
+
+   ```sh
+   mise install
+   ```
+
+6. Make sure that the setup works:
+
+   ```sh
+   mise run ci
+   ```
+
+Steps 1 and 2 are necessary one time for each machine. Steps 3 to 6 are necessary for each clone.
+
+`mise install` does three things:
+
+1. It installs each tool in [`mise.toml`](./mise.toml), at the version and the checksum in [`mise.lock`](./mise.lock).
+2. It runs `hk install --mise`, which adds the git hooks to the git config of the clone.
+3. It runs `pnpm install`, which installs the TypeScript dependencies from `pnpm-lock.yaml`. pnpm also links the agent skills of fallow and Ultracite into `.agents/skills/`, and the `prepare` script patches Oxlint for the Effect rules ([Effect](#effect)).
+
+Run `mise install` again after a pull that changes `mise.toml` or `pnpm-lock.yaml`.
+
+A clone that a Vite+ version of baseline set up has `core.hooksPath` in its git config, and hk does not install its hooks over it. Run `git config --unset core.hooksPath` one time in such a clone, then `mise install`.
 
 ## What's in the box
 
 | File | What it settles |
 | --- | --- |
-| [`vite.config.ts`](./vite.config.ts) | Oxlint and Oxfmt from Ultracite's presets (see [Lint presets](#lint-presets)), staged-file checks, Vitest defaults |
-| [`tsconfig.json`](./tsconfig.json) | Strict TypeScript, bundler resolution, no implicit `any`, no unchecked index access |
-| [`pnpm-workspace.yaml`](./pnpm-workspace.yaml) | Workspace globs, the dependency catalog at exact versions, and what upgrades by hand; see [Dependency versions](#dependency-versions) |
-| [`commitlint.config.ts`](./commitlint.config.ts) | Conventional Commits, with the allowed type list |
-| [`.forgejo/workflows/ci.yml`](./.forgejo/workflows/ci.yml) | CI; see [What runs where](#what-runs-where) |
-| [`.forgejo/workflows/dependency-bumps.yml`](./.forgejo/workflows/dependency-bumps.yml) | A weekly PR bumping minor and patch versions; see [Dependency versions](#dependency-versions) |
-| [`.forgejo/default_merge_message/SQUASH_TEMPLATE.md`](./.forgejo/default_merge_message/SQUASH_TEMPLATE.md) | The squash commit's message; see [Manual Forgejo settings](#3-squash-merge-only-with-the-prs-title-and-description) |
-| [`fallow.toml`](./fallow.toml) | Dead-code, duplication, and complexity analysis |
-| `sherif` in [`package.json`](./package.json) | Monorepo `package.json` lint: consistent versions, private root, no empty fields. Every warning fails; only `non-existant-packages` is ignored, because `packages/*` is declared before anything lives there |
-| [`mise.toml`](./mise.toml) | The tools Vite+ does not provide, installed by mise |
-| [`.node-version`](./.node-version) | The Node version Vite+ and CI install; keep it inside `engines.node` in `package.json` |
+| [`mise.toml`](./mise.toml) | Each tool and its exact version, the task templates, and the tasks of the root |
+| [`mise.lock`](./mise.lock), `.mise/locks/` | The checksum and the download URL of each tool, for macOS on ARM and Linux on x64 and ARM |
+| [`hk.pkl`](./hk.pkl) | The git hooks, and the file checks of `mise run check`; see [What runs where](#what-runs-where) |
+| [`oxlint.config.ts`](./oxlint.config.ts) | Lint and type check, from Ultracite's presets; see [Lint presets](#lint-presets) |
+| [`oxfmt.config.ts`](./oxfmt.config.ts) | The format style, from Ultracite's preset |
+| [`vitest.config.ts`](./vitest.config.ts) | The Vitest defaults of each package |
+| [`tsconfig.json`](./tsconfig.json) | Strict TypeScript, bundler resolution, and only the syntax that Node runs with no build step |
+| [`pnpm-workspace.yaml`](./pnpm-workspace.yaml) | The workspace globs, and the dependency catalog at exact versions; see [Dependency versions](#dependency-versions) |
+| [`commitlint.config.mjs`](./commitlint.config.mjs) | Conventional Commits, with the allowed type list |
+| [`lychee.toml`](./lychee.toml) | The link check of the Markdown files, for links inside the repository only |
 | [`_typos.toml`](./_typos.toml) | Spell-check exceptions |
-| [`.vite-hooks/`](./.vite-hooks/) | Git hooks; see [What runs where](#what-runs-where) |
+| [`fallow.toml`](./fallow.toml) | Dead-code, duplication, and complexity analysis |
+| [`.forgejo/workflows/`](./.forgejo/workflows/) | CI; see [What runs where](#what-runs-where) |
+| [`.forgejo/jactionlint.yaml`](./.forgejo/jactionlint.yaml) | The lint config of the workflows |
+| [`.forgejo/default_merge_message/SQUASH_TEMPLATE.md`](./.forgejo/default_merge_message/SQUASH_TEMPLATE.md) | The squash commit's message; see [Manual Forgejo settings](#3-squash-merge-only-with-the-prs-title-and-description) |
+| [`packages/example/`](./packages/example/) | A sample Effect package: a service, a layer, a Schema, a typed error, and its tests |
+| [`tools/verify-agent/`](./tools/verify-agent/) | `mise run verify:agent`: the gate condensed for agents, written in Effect. Keep it. |
+| [`tools/workspace-conventions/`](./tools/workspace-conventions/) | Tests that hold each package to the shared tasks, and each version to an exact pin. Keep it. |
 | [`ABSTRACT.md`](./ABSTRACT.md), [`CONTEXT.md`](./CONTEXT.md) | What the project is, and what its words mean |
-| [`AGENTS.md`](./AGENTS.md) | Agent instructions, with `CLAUDE.md` symlinked to it |
-| [`tools/ready-agent/`](./tools/ready-agent/) | `vp run ready:agent`: the gate condensed for agents, written in Effect v4 — keep it |
-| [`tools/workspace-conventions/`](./tools/workspace-conventions/) | Tests that hold every package to the shared script names, and every version to an exact pin — keep it |
-| [`.agents/skills/`](./.agents/skills/) | Agent skills, with `.claude/` symlinked to `.agents/` |
-| [`.agents/vendored-skills.jsonc`](./.agents/vendored-skills.jsonc) | Where each copied skill came from and what was changed locally; see [Taking upstream changes](#taking-upstream-changes) |
+| [`AGENTS.md`](./AGENTS.md) | Agent instructions. `CLAUDE.md` is a symlink to it. |
+| [`.agents/`](./.agents/) | Agent skills and the Claude Code hook. `.claude` is a symlink to it. |
 
-`prepare` runs on install, so the git hooks install themselves and the agent symlinks repair themselves on the first `vp install`. The `CLAUDE.md` and `.claude/` symlinks are made by [`scripts/link-agents.ts`](./scripts/link-agents.ts) rather than committed, and its header says why; if agent instructions ever go missing, look there.
+## Layout
 
-## Prerequisites
+| Directory | Content |
+| --- | --- |
+| `apps/` | Things that run, such as a web app or a server. Each app has a `build`. |
+| `packages/` | Libraries. A library has no build: it exports its source. |
+| `tools/` | Tooling for the repository itself |
 
-Install [Vite+](https://viteplus.dev/guide/) and [mise](https://mise.jdx.dev/getting-started.html), and activate mise in your shell as its guide describes, so the tools it installs are on your `PATH`.
+Each directory in `apps/`, `packages/`, and `tools/` is a project. A project has a `package.json`, and pnpm treats it as a package of the workspace. A project also has a `mise.toml` with its tasks.
 
-Vite+ owns Node, pnpm, and Bun: it installs the Node in `.node-version` and the pnpm in `devEngines` in `package.json`, and it supplies Bun. Managed mode is its default; if you have switched it off (`vp env off`), switch it back on once per machine, or a Node, pnpm, or Bun installed some other way wins over the pinned ones:
+## Tasks
 
-```bash
-vp env on
+A mise task is the one place that says how a verb runs. A `package.json` has no `scripts`. The root keeps one: `prepare`, which pnpm runs after each install ([Effect](#effect)).
+
+```sh
+mise run ci                           # each check that CI runs
+mise run verify:agent                 # for an AI agent: format, then each check that CI runs, with short output
+mise run '//...:test'                 # the tests of each project
+mise run '//...:lint'                 # the lint and the type check of each project
+mise run //packages/example:test      # one task of one project
+mise run test                         # in the directory of a project: its own task
+mise tasks ls --all                   # each task
 ```
 
-[`mise.toml`](./mise.toml) disables Node, pnpm, and Bun in the repo, so a version in your global mise config cannot shadow Vite+'s.
+A project takes a verb from a template in the root [`mise.toml`](./mise.toml):
 
-In each clone, install the tools [`mise.toml`](./mise.toml) names; the pre-commit hook refuses to commit until gitleaks and typos are installed:
+```toml
+[tasks.test]
+extends = "ts:test"
 
-```bash
-mise trust && mise install
+[tasks.lint]
+extends = "ts:lint"
+
+[tasks.fmt]
+extends = "ts:fmt"
 ```
 
-## Daily commands
+An app also takes `ts:build` and `ts:dev`. They run `vite build` and the Vite dev server, so the app has a `vite.config.ts`. The first app also adds `//...:build` to the `ci` task: `mise run '//...:build'` fails when no project has a `build`, so `ci` names it only when one exists. `tools/workspace-conventions` fails when `ci` and the projects disagree.
 
-```bash
-vp run ready       # the gate; see What runs where
-vp run ready:agent # the same gate for agents: `ready: ok`, or only the failing steps' output
-vp check --fix     # format + autofix lint
-vp test            # run tests
-vp exec fallow     # dead code, duplication, complexity
-```
+A task that is not one of the shared verbs has a namespace in its name, for example `db:migrate`.
+
+`verify:agent` is the gate for an AI agent. [`tools/verify-agent`](./tools/verify-agent/) runs `hk fix --all`, and then it runs `ci`. It prints `verify: ok`, or the output of each task that failed. When it omits lines of a long output, it saves the full output in `node_modules/.cache/verify-agent/`, and it prints the path of the file.
 
 ## What runs where
 
-| Check | git hooks | `vp run ready` | CI |
+| Check | git hooks | `mise run ci` | CI |
 | --- | --- | --- | --- |
-| gitleaks | staged changes |  | every commit |
-| typos | staged files | whole repo | whole repo, as ready |
-| `vp check` (format, lint, type-check) | staged, `--fix` | whole repo | whole repo, as ready |
-| sherif |  | whole repo | whole repo, as ready |
-| every package's `test` and `build` |  | yes | yes, as ready |
-| fallow |  | whole repo | whole repo, as ready |
+| gitleaks | staged changes | work tree | work tree, and each commit of the PR |
+| typos, lychee, jactionlint, Oxfmt | staged files | all files | all files |
+| Oxlint (lint and type check) |  | each project | each project |
+| the tests of each project |  | yes | yes |
+| fallow |  | whole workspace | whole workspace |
 | commitlint | `commit-msg` |  | each PR commit, and the PR title |
+| PR description of 40 characters or more |  |  | each PR |
 
-CI runs `vp run ready` in full, so every check in the gate runs there too. The git hooks keep to what finishes in seconds on the staged files; sherif, tests, builds, and fallow need the whole workspace, so they wait for `ready`. gitleaks is the one check CI runs outside `ready`: it scans every commit on the branch, not the working tree, which catches a secret committed with `--no-verify` and later deleted.
+hk runs two git hooks. `pre-commit` runs the file checks on the staged files, and `commit-msg` runs commitlint. Each of these checks needs one file at a time, so a hook stays fast. Lint, tests, and fallow need the full project, so they are mise tasks, and CI runs them.
+
+A hook does not change your files. These commands run the same checks by hand:
+
+```sh
+hk check        # check the files that you changed
+hk check --all  # check all files
+hk fix          # format the files, and apply the fixes that typos and jactionlint have
+```
+
+lychee checks only the links between the files of the repository, and their `#anchors`. It makes no network request (`offline = true` in [`lychee.toml`](./lychee.toml)): a website can limit the request rate of a CI runner, and a correct link then fails.
 
 ## Lint presets
 
-The lint rules and format style come from [Ultracite](https://www.ultracite.ai/)'s Oxlint and Oxfmt presets, which [`vite.config.ts`](./vite.config.ts) extends: `core` for TypeScript, `vitest` for test files, and `anti-slop`, a vendored copy of [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop) that rejects low-evidence patterns (unjustified type assertions, `unknown` leaking through signatures, `typeof` checks outside a type guard, module mocking). The `lint` block itself holds only what is particular to this repo: absolute imports, Vite+ imports, and import cycles left to fallow. Where a preset and that block disagree, the preset wins: an `overrides` entry in an extended preset beats the same rule in the block's own `overrides`.
+The lint rules and the format style come from [Ultracite](https://www.ultracite.ai/)'s Oxlint and Oxfmt presets, which [`oxlint.config.ts`](./oxlint.config.ts) extends: `core` for TypeScript, `vitest` for test files, and `anti-slop`, which rejects patterns with low evidence (a type assertion with no reason, `unknown` in a signature, `typeof` checks outside a type guard, module mocks). The config itself holds only what is particular to this repository. Where a preset and the config disagree, the preset wins: an `overrides` entry in an extended preset beats the same rule in the config's own `overrides`.
 
-Everything framework-specific is opt-in, so a project adds the presets for what it actually uses to `lint.extends`:
+Each framework preset is opt-in, so a project adds the presets for what it uses. Oxlint uses the config that is nearest to each file, so an app with a framework has an `oxlint.config.ts` of its own that extends the root config:
 
 | Project uses | Add to `extends` | Also needs |
 | --- | --- | --- |
 | React | `react` from `ultracite/oxlint/react` | nothing |
 | Next.js | `react`, and `next` from `ultracite/oxlint/next` | nothing |
 | TanStack Router or Start | `react`, and `tanstack` from `ultracite/oxlint/tanstack` | nothing |
-| Tailwind, in any app, package, or tool | `shadcn` from `ultracite/oxlint/shadcn` | `@shadcn/lint` installed; the preset's header covers its settings |
-| Effect | nothing: depend on `effect` and add the package's glob to `EFFECT_PACKAGES` in `vite.config.ts` | already set up for `tools/ready-agent`; see [Effect](#effect) |
+| Tailwind | `shadcn` from `ultracite/oxlint/shadcn` | `@shadcn/lint` installed; the preset's header covers its settings |
+| Effect | nothing: the root config applies Effect's rules to each package in `packages/` | see [Effect](#effect) |
 
-The `shadcn` preset is not shadcn/ui-specific: [@shadcn/lint](https://github.com/shadcn-ui/lint) checks class names against the project's own Tailwind v4 theme and component variants, and rejects raw colours, arbitrary values, inline styles, and restyled components. Its `settings` and `jsPlugins` do not merge from an extended config, so the preset's header says what to repeat in `vite.config.ts`.
+```ts
+import { defineConfig } from "oxlint";
+import react from "ultracite/oxlint/react";
 
-Ultracite has presets for other frameworks too (Vue, Svelte, Astro, Angular, and more); the [`ultracite/oxlint/*` exports](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint) list them, each with a header saying what it needs.
+import root from "../../oxlint.config.ts";
 
-Ultracite lists every rule by name, so a preset that names a rule the bundled Oxlint lacks fails to load the whole config (`Rule '…' not found in plugin '…'`). The weekly dependency bump holds `ultracite` back for that reason: upgrade it together with `vite-plus`, and check `vp toolchain oxlint` against the Oxlint range in Ultracite's `peerDependencies`.
+export default defineConfig({
+  // Oxlint does not take these two from an extended config.
+  env: root.env,
+  ignorePatterns: root.ignorePatterns,
+  extends: [root, react],
+});
+```
 
-### Effect
+Ultracite has presets for other frameworks too (Vue, Svelte, Astro, Angular, and more); the [`ultracite/oxlint/*` exports](https://github.com/haydenbleasel/ultracite/tree/main/packages/cli/config/oxlint) list them, each with a header that says what it needs.
 
-[`tools/ready-agent`](./tools/ready-agent/) is written in Effect v4, so the template ships Effect's lint rules already wired up. They run inside Oxlint's type-aware pass, through a build of Oxlint and tsgolint that [`@effect/tsgo`](https://github.com/Effect-TS/tsgo/blob/main/docs/README.md) swaps in for the ones Vite+ installed. `prepare` applies that patch on every install (`effect-tsgo patch --no-typescript --oxlint`, as [Ultracite's Effect guide](https://www.ultracite.ai/docs/configuration#effect-oxlint) sets it up). It patches only Oxlint: the gate type-checks through tsgolint, so TypeScript's own `tsc` stays stock. Unpatched, Oxlint rejects the whole config with `Unknown plugin: 'effecttsgo'`; an install with nothing new to install skips `prepare`, so after pulling this setup into an existing checkout run `pnpm run prepare` once.
+`mise run lint` (or the `lint` task of a project) is also the type check: Oxlint reports each type error of a file that it lints.
 
-The rules apply only to the packages listed in `EFFECT_PACKAGES` in [`vite.config.ts`](./vite.config.ts), whose comment says what they ban and why they are scoped. To write another package in Effect, add its glob there. The same override turns off the few Ultracite rules that misread Effect code, with a comment on each.
+## Effect
 
-Effect's fixes are reported as suggestions, so `vp check --fix` does not apply them; the diagnostic says what to change. For Effect diagnostics in the editor, `effect-tsgo setup` installs the Effect language service; then set `"diagnostics": false` on its `@effect/language-service` plugin entry in `tsconfig.json`, so each diagnostic is reported once, by Oxlint.
+TypeScript here is written in [Effect](https://effect.website/) v4. [`packages/example`](./packages/example/) shows the pattern, and [`tools/verify-agent`](./tools/verify-agent/) is a real program in it.
 
-The patch renames the original binaries to `*.original` beside the replacements, so pnpm's shared store is untouched, and `effect-tsgo unpatch --oxlint` restores them. Each `@effect/tsgo` release supports a fixed list of Oxlint versions (the _Supported Package Versions_ table in its README), so the weekly dependency bump holds it back, and it is a third package to check before upgrading `vite-plus`. The Effect packages themselves do take the weekly bump, but v4's platform modules are unstable APIs that may change between versions, so read the changelog on an Effect bump even when CI passes.
+| Tool | What it does |
+| --- | --- |
+| `effect` | The library. Its npm package also ships `AGENTS.md` and `ai-docs/`, the documentation for agents that matches the installed version. |
+| `@effect/platform-node` | The Node runtime, file system, and child processes, for a program that runs |
+| `@effect/vitest` | `it.effect` and the functions like it, which run a test as an Effect |
+| `@effect/tsgo` | The Effect language service for the editor, and the Effect lint rules for Oxlint |
+
+**The lint rules.** [`oxlint.config.ts`](./oxlint.config.ts) applies Effect's `recommended` and `effectNative` presets to the globs in `EFFECT_PACKAGES`: each package in `packages/`, and `tools/verify-agent`. `effectNative` bans the platform escape hatches, such as `node:` imports and `JSON.parse` in place of Schema. The comments in the config say which rules are off, and why. To write another project in Effect, add its glob there.
+
+**The patch.** Stock Oxlint has no Effect rules. `effect-tsgo patch --no-typescript --oxlint` swaps in builds of Oxlint and tsgolint that have them, as [Ultracite's Effect guide](https://www.ultracite.ai/docs/configuration#effect-oxlint) sets it up. The `prepare` script of the root `package.json` runs it after each `pnpm install`, in CI too. The patch renames the original binaries to `*.original`, so the shared pnpm store is not changed, and `effect-tsgo unpatch --no-typescript --oxlint` restores them. An unpatched Oxlint rejects the whole config with `Unknown plugin: 'effecttsgo'`. An Oxlint outside the repository, such as one in a global mise config, is unpatched, so run Oxlint through the tasks.
+
+**Versions that move together.** Each `@effect/tsgo` release supports a fixed list of Oxlint, oxlint-tsgolint, and TypeScript versions (the _Supported Package Versions_ table of its README), and an unsupported version fails the patch. Ultracite's presets name each rule, and a preset with a rule that the installed Oxlint lacks fails to load (`Rule '…' not found in plugin '…'`). So upgrade these five catalog entries together: `@effect/tsgo`, `oxlint`, `oxlint-tsgolint`, `typescript`, and `ultracite`. The Effect packages themselves can move on their own, but read the changelog: v4 marks its platform modules as unstable APIs that can change between versions.
+
+**The editor.** `effect-tsgo setup` installs the Effect language service. The plugin entry in [`tsconfig.json`](./tsconfig.json) sets `"diagnostics": false`, so Oxlint reports each Effect diagnostic one time. Make the editor use the TypeScript version of the workspace.
 
 ## Dependency versions
 
-Every version the workspace names is exact and lives in the catalog in [`pnpm-workspace.yaml`](./pnpm-workspace.yaml); packages depend on `catalog:`. [`tools/workspace-conventions`](./tools/workspace-conventions/) fails the gate otherwise, and says why. An upgrade is therefore always a diff in the catalog.
+**Tools.** Each tool has an exact version in [`mise.toml`](./mise.toml), and [`mise.lock`](./mise.lock) holds its checksum for each platform. CI installs with `--locked`, so it refuses a tool that is not in `mise.lock`. To add a tool, or to change the version of a tool:
 
-Those diffs come from [`dependency-bumps.yml`](./.forgejo/workflows/dependency-bumps.yml). Every Monday it runs [taze](https://github.com/antfu-collective/taze) over the workspace, bumps every catalog entry to its newest minor or patch release that is at least a week old, and opens one PR on the `deps/weekly-bumps` branch, or updates it if one is already open. CI runs the full gate on it. The PR body lists what is still behind: majors, and a new Vite+ release, if there is one. The actions the workflows use are bumped by hand. To run the same bump locally:
-
-```bash
-vp exec taze minor --recursive --include-locked --maturity-period 7 --write && vp install
+```sh
+mise use <tool>             # the newest version that is 3 days old or older
+mise use <tool>@<version>   # an exact version
 ```
 
-Some dependencies are upgraded by hand, because they have to move together with the Oxlint that `vite-plus` bundles. They are listed under `updateConfig.ignoreDependencies` in `pnpm-workspace.yaml`, with a comment saying why, and both taze and `vp update` skip them. The week-old cooldown is the workflow's `--maturity-period 7`, and its comment says why it is there rather than in pnpm's `minimumReleaseAge`.
+The command writes the exact version to `mise.toml`, and it updates `mise.lock` for all three platforms. Commit the two files together. The version of hk is also in the two URLs at the top of [`hk.pkl`](./hk.pkl). Change those URLs when you change the version of hk.
+
+**TypeScript dependencies.** Each version is exact, and it lives in the catalog in [`pnpm-workspace.yaml`](./pnpm-workspace.yaml). A package depends on `catalog:`, or on `workspace:*` for a package of this repository. To add a dependency, run `pnpm add <name>` in the package. pnpm writes the exact version to the catalog, and `catalog:` to the `package.json`. [`tools/workspace-conventions`](./tools/workspace-conventions/) fails the gate otherwise.
+
+**Release age.** A new release can carry malicious code that nobody has found yet. So mise and pnpm refuse a version that is less than 3 days old: `minimum_release_age` in `mise.toml`, and `minimumReleaseAge` in `pnpm-workspace.yaml`. pnpm also checks each entry of `pnpm-lock.yaml`, so CI fails for a lockfile with a newer version. mise applies its rule only when it chooses the version, so give `mise use` an exact version only when that version is 3 days old or older. For an urgent fix, such as a security patch, add the package to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, with a comment that says why.
+
+Nothing bumps the versions on a schedule. Upgrade them by hand, and keep the five entries of [Effect](#effect) together.
+
+## AI agents
+
+[`AGENTS.md`](./AGENTS.md) holds the instructions for an AI agent, and `.agents/skills/` holds the skills. `CLAUDE.md` is a symlink to `AGENTS.md`, and `.claude` is a symlink to `.agents`, so Claude Code and each tool that reads `AGENTS.md` get the same files.
+
+| Skills | Source | How to update |
+| --- | --- | --- |
+| `agent-browser`, `codebase-design`, `grilling`, `pr`, `research`, `wait-what`, `wizard`, `writing-for-agents` | A copy from a different repository, with local edits | [Taking upstream changes](#taking-upstream-changes) |
+| `fallow`, `ultracite` | A link to the package in `node_modules`, which pnpm makes | Change the version of the package in the catalog |
+| `rebaseline` | Baseline | `/rebaseline` |
+
+**Skills from a package.** `permissions` in `pnpm-workspace.yaml` approves the skills that a dependency ships. `pnpm install` then links each one from `.agents/skills/`, and it lists the links in `.agents/skills/.gitignore`. The skill always agrees with the installed version of its tool.
+
+**The tools in the shell of an agent.** An agent runs each command in a shell that is not interactive, so `mise activate` in your shell profile does not run there. Without help, the agent gets the tools of your global mise config, and it does not find the TypeScript tools.
+
+- **Claude Code.** [`.agents/settings.json`](./.agents/settings.json) has a hook that runs when a session starts. The hook makes Claude Code source [`.agents/hooks/mise-env.sh`](./.agents/hooks/mise-env.sh) before each command. That file runs `mise hook-env`, which is the command that `mise activate` runs before each prompt. The agent then gets the tools and the environment of `mise.toml`. The [mise guide for coding agents](https://mise.jdx.dev/agents.html) describes this setup.
+- **Other agents.** Add the [mise shims](https://mise.jdx.dev/dev-tools/shims.html) to the `PATH` of your login profile. The shims do not set the environment of `mise.toml`, so the TypeScript tools are not on `PATH`. `AGENTS.md` tells an agent to put `mise x --` before a command when the shell does not find a tool.
+
+**The browser.** mise installs the `agent-browser` CLI. The CLI needs a Chrome of its own, which is a large download, so `mise install` does not get it. Run this command one time on a machine before an agent uses the browser:
+
+```sh
+agent-browser install
+```
 
 ## Taking upstream changes
 
@@ -132,9 +245,9 @@ Each source's license is copied to [`.agents/licenses/`](./.agents/licenses/).
 
 The repo lives on [Forgejo](https://forgejo.org/), and CI runs there on Forgejo Actions. A GitHub copy, if there is one, is a read-only mirror of the Forgejo repo and needs none of this.
 
-CI needs a runner with the `ubuntu-latest` label, in an image with git, curl, python3, and Node, and an instance whose `DEFAULT_ACTIONS_URL` is `https://github.com`, since the workflows name their actions as GitHub does (`actions/checkout@v7`).
+CI needs a runner with the `ubuntu-latest` label, in an image with git, curl, python3, and Node, and an instance whose `DEFAULT_ACTIONS_URL` is `https://github.com`, since the workflows name their actions as GitHub does (`actions/checkout@<sha>`).
 
-Four things live in repository settings rather than in this repo, so they have to be set once per repo after publishing.
+Three things live in repository settings rather than in this repo, so they have to be set once per repo after publishing.
 
 ### 1. Protect `main`
 
@@ -143,7 +256,7 @@ Four things live in repository settings rather than in this repo, so they have t
 - **Protected branch name pattern**: `main`
 - **Push**: **Disable push**, so every change reaches `main` through a PR. A protected branch also refuses force pushes and deletion.
 - **Required approvals**: `0` if you work solo, and check **Dismiss stale approvals**
-- **Enable status check**, with the pattern **`CI / validate (pull_request)`**: the workflow's name, the job id in [`ci.yml`](./.forgejo/workflows/ci.yml), and the event. It only appears in the list after CI has run on a PR at least once, so push a first PR before adding it.
+- **Enable status check**, with the patterns **`CI / validate (pull_request)`** and **`PR / describe (pull_request)`**: each is the workflow's name, the job id, and the event. A check only appears in the list after its workflow has run on a PR at least once, so push a first PR before adding them.
 - **Block merge if pull request is outdated**
 
 ### 2. Delete the branch when a PR merges
@@ -154,12 +267,4 @@ Four things live in repository settings rather than in this repo, so they have t
 
 On the same page, uncheck every merge style except **Create squash commit**, and make it the **Default merge style**.
 
-Squash-only merging keeps `main`'s history linear. The squash commit takes the PR title as its subject and the PR description as its body, so the description is what `main`'s history records about the change. That message comes from [`SQUASH_TEMPLATE.md`](./.forgejo/default_merge_message/SQUASH_TEMPLATE.md); without it, Forgejo's default body is only a `Reviewed-on:` link to the PR.
-
-### 4. Give the dependency bump a token
-
-Forgejo starts no workflow for a change made with the workflow's own token, so the weekly bump PR would never get CI. The workflow pushes and opens it with a token you provide instead, and fails with a message naming this section until there is one.
-
-Make a bot user for it; a site admin can, with `forgejo admin user create`. Give the bot **Write** access under the repo's **Settings → Collaborators**, then make it an access token with **repository** set to read and write and **user** set to read; the workflow reads the bot's name and email from the token for the commit. Save the token as an Actions secret named `BUMP_BOT_TOKEN`, under the repo's **Settings → Actions → Secrets**, or under your user's settings to share it with every repo you own.
-
-Then run **Actions → Dependency bumps → Run workflow** once to check it works.
+Squash-only merging keeps `main`'s history linear. The squash commit takes the PR title as its subject and the PR description as its body, so the description is what `main`'s history records about the change. That message comes from [`SQUASH_TEMPLATE.md`](./.forgejo/default_merge_message/SQUASH_TEMPLATE.md); without it, Forgejo's default body is only a `Reviewed-on:` link to the PR. The `PR` workflow fails a PR whose description has fewer than 40 characters, not counting HTML comments.

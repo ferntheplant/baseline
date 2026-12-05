@@ -18,6 +18,17 @@ build
 *.sqlite-shm
 *.sqlite-wal
 
+# Personal mise config and its lockfile
+mise.local.toml
+mise.local.lock
+mise.*.local.toml
+
+# Personal hk config
+hk.local.pkl
+
+# lychee keeps link check results here (lychee.toml)
+.lycheecache
+
 # dotenv environment variable files
 .env
 .env.*
@@ -34,10 +45,6 @@ build
 *.njsproj
 *.sln
 *.sw?
-
-# A symlink to `AGENTS.md`, created on install by `scripts/link-agents.ts`; its header says why
-# it is not committed.
-CLAUDE.md
 
 # AI agent state. `.claude/` is a symlink to `.agents/`, so git sees these paths
 # under `.agents/`; both spellings are listed so either resolution is covered.

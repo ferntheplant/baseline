@@ -1,17 +1,128 @@
-# Tools Vite+ does not provide. Vite+ owns Node, from `.node-version`, pnpm, from `devEngines`
-# in package.json, and Bun (BASELINE.md, _Prerequisites_).
-[settings]
-# A Node, pnpm, or Bun in someone's global mise config would otherwise sit ahead of Vite+'s on PATH
-# inside this repo. Two tools managing one runtime can pick different versions for different
-# commands, and a pnpm 11 there crashes on pnpm 12's native binary when it switches to the
-# pinned version.
-disable_tools = ["node", "pnpm", "bun"]
+# mise installs every tool this repository uses, and runs its tasks. `mise install` gives each
+# machine and CI the same versions. BASELINE.md says how to set up a fresh clone.
 
+# The oldest mise that this config is tested with.
+min_version = "2026.11.14"
+
+# Each directory below with a mise.toml is a project with tasks of its own. A project gets the
+# tools and the environment of this file. `mise run //packages/example:test` runs one task, and
+# `mise run '//...:test'` runs the task in each project that has it.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/*", "packages/*", "tools/*"]
+
+[env]
+# The TypeScript tools (oxlint, oxfmt, vitest, fallow, effect-tsgo) are dependencies in the pnpm
+# catalog, not mise tools. This puts them on PATH for each task and for each git hook.
+_.path = ["{{config_root}}/node_modules/.bin"]
+# The root of the repository, for a task template that reads a config file of the root.
+BASELINE_ROOT = "{{config_root}}"
+
+[settings]
+# `mise.lock` records the checksum and the download URL of each tool for each platform below.
+# CI installs with `--locked`, so a tool that is not in the lockfile fails the install.
+lockfile = true
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+# `mise use <tool>` writes the exact version that it resolves, not `latest` or a prefix.
+pin = true
+# A new release of a tool can carry malicious code that nobody has found yet. `mise use <tool>` and
+# `mise latest` skip a version that is less than 3 days old. mise does not check an exact version,
+# such as `mise use <tool>@<version>`, or an entry of `mise.lock`. `minimumReleaseAge` in
+# pnpm-workspace.yaml is the same rule for the TypeScript dependencies.
+minimum_release_age = "3d"
+
+# Every version is exact. A typos patch release can add dictionary words, so a version that
+# floats can fail CI on code that did not change.
 [tools]
-# Exact, like every version in the workspace; taze bumps only what pnpm installs, so these move
-# by hand.
+# The runtime and the package manager of the TypeScript workspace. package.json declares no
+# pnpm version: pnpm would download its own copy when the two disagree.
+node = "26.13.1"
+pnpm = "12.23.0"
+
+# Git hooks. `hk.pkl` is the config.
+hk = { version = "2.15.0", workflow = "release.yml" }
+
+# Linters that the git hooks and CI run
 gitleaks = "8.30.1"
-# Exact: typos grows its dictionary in patch releases, so any float can fail CI on unchanged code.
-typos = "1.50.3"
-# Browser automation for agents; the `agent-browser` skill drives it and says how to set it up.
-"npm:agent-browser" = "0.38.2"
+# Lints the Forgejo workflows. `.forgejo/jactionlint.yaml` is the config.
+jactionlint = { version = "2.7.0", workflow = "release.yaml" }
+# Checks the links between the Markdown files of this repository, offline. `lychee.toml` is the
+# config.
+lychee = "0.24.2"
+# jactionlint checks each `run:` script with shellcheck when shellcheck is on PATH. The pin makes
+# the result the same on each machine.
+shellcheck = "0.11.0"
+typos = "1.52.2"
+# commitlint needs `node` above at run time. This package brings `@commitlint/config-conventional`
+# with it, so `commitlint.config.mjs` extends that config with no dependency in package.json.
+"npm:@commitlint/cli" = "21.2.4"
+
+# Browser automation for AI agents. The `agent-browser` skill in `.agents/skills/` drives it. The
+# npm package has the guides that `agent-browser skills get` prints. The binary of the GitHub
+# release (`agent-browser` in the mise registry) does not have them.
+"npm:agent-browser" = "0.45.0"
+
+[hooks]
+# Runs at the end of each `mise install`, so a fresh clone gets the git hooks and the TypeScript
+# dependencies with no extra step. `--mise` makes each git hook run through `mise x`, so the hooks
+# work in a shell and in a GUI client where mise is not active. CI skips the step: it does not
+# commit, and it installs the dependencies in a step of its own.
+postinstall = '[ -n "${CI:-}" ] || { hk install --mise && pnpm install; }'
+
+# A project takes a verb from a template: `[tasks.test]` with `extends = "ts:test"`. The task
+# runs in the directory of the project. A package.json has no `scripts`, so these tasks are the
+# one place that says how a verb runs (tools/workspace-conventions).
+
+[task_templates."ts:test"]
+description = "Run the tests of the project"
+run = 'vitest run --config "$BASELINE_ROOT/vitest.config.ts" --reporter=minimal'
+
+[task_templates."ts:lint"]
+description = "Lint and type-check the project"
+run = "oxlint"
+
+[task_templates."ts:fmt"]
+description = "Format the files of the project"
+run = "oxfmt"
+
+# Vite builds an app and runs its dev server. The app has a vite.config.ts of its own, and it
+# adds `//...:build` to the `ci` task (tools/workspace-conventions). A library has no build: it
+# exports its source.
+
+[task_templates."ts:build"]
+description = "Build the app with Vite"
+run = "vite build"
+
+[task_templates."ts:dev"]
+description = "Run the dev server of the app with Vite"
+run = "vite"
+
+# The root has composite tasks, and the checks that need the full workspace.
+
+[tasks.check]
+description = "Run the file checks of the git hooks on all files"
+run = "hk check --all"
+
+[tasks.lint]
+description = "Lint and type-check the TypeScript files at the root"
+run = "oxlint *.ts *.mjs"
+
+[tasks.fallow]
+description = "Find dead code, duplicates, and complex code in the TypeScript workspace"
+run = "fallow"
+
+[tasks.ci]
+description = "Run each check that CI runs"
+# No project builds yet, and `mise run '//...:build'` fails when no project has the task. The
+# first app adds `//...:build` here. tools/workspace-conventions fails until it does.
+depends = ["check", "lint", "//...:lint", "//...:test", "fallow"]
+
+[tasks."verify:agent"]
+description = "Format the files, and run each check that CI runs, with short output for an AI agent"
+# tools/verify-agent runs `hk fix --all` and the `ci` task. It prints `verify: ok`, or the output
+# of each task that failed. Node runs the TypeScript with no build step (tsconfig.json).
+# An agent often runs the gate in the background. `nice` gives the gate and each check that it
+# starts a lower priority, so the apps of the user get the CPU first. On an idle machine, the
+# gate runs at full speed.
+run = "nice -n 10 node tools/verify-agent/src/main.ts"

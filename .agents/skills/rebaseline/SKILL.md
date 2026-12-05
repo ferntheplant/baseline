@@ -45,8 +45,9 @@ Baseline is `https://github.com/ferntheplant/baseline` at `main`, fetched as `re
 
    ```bash
    .agents/skills/rebaseline/find-base.sh refs/rebaseline/baseline . . \
-     ':(exclude)README.md' ':(exclude)ABSTRACT.md' ':(exclude)GLOSSARY.md' \
-     ':(exclude)apps/example' ':(exclude)pnpm-lock.yaml'
+     ':(exclude)README.md' ':(exclude)ABSTRACT.md' ':(exclude)GLOSSARY.md' ':(exclude)TODO.md' \
+     ':(exclude)packages/example' ':(exclude)pnpm-lock.yaml' ':(exclude)mise.lock' \
+     ':(exclude).mise/locks' ':(exclude).mise/tasks/init'
    ```
 
    The top line is the base. A repo generated today matches the newest commit almost file for file; an older or heavily edited one matches less, and the top line is still the closest state to merge from.
@@ -62,8 +63,9 @@ Baseline is `https://github.com/ferntheplant/baseline` at `main`, fetched as `re
      "ref": "main",
      "base": "<full sha>",
      // Paths this repo owns outright, so baseline's changes to them are never taken. Add a path once
-     // the repo replaces or deletes it. pnpm-lock.yaml is regenerated after each merge instead.
-     "exclude": ["README.md", "ABSTRACT.md", "GLOSSARY.md", "apps/example", "pnpm-lock.yaml"],
+     // the repo replaces or deletes it. TODO.md and `.mise/tasks/init` are baseline's own, and `mise run init` deletes them.
+     // The lockfiles are regenerated after each merge instead.
+     "exclude": ["README.md", "ABSTRACT.md", "GLOSSARY.md", "TODO.md", "packages/example", "pnpm-lock.yaml", "mise.lock", ".mise/locks", ".mise/tasks/init"],
    }
    ```
 
@@ -118,8 +120,8 @@ There is one **entry** to merge for baseline: source path `.`, local path `.`, p
 
 ## Verify and hand off
 
-1. After a baseline merge, run `vp install`: it takes catalog changes and regenerates `pnpm-lock.yaml`.
-2. In a repo generated from baseline, run `vp run ready:agent` until it prints `ready: ok`. In another repo, run its own checks. A failure the merge caused belongs to the merge: fix it, judging it minor or major the same way.
+1. After a baseline merge, run `mise lock` and then `mise install`: they take the tool changes into `mise.lock`, and the catalog changes into `pnpm-lock.yaml`.
+2. In a repo generated from baseline, run `mise run verify:agent` until it prints `verify: ok`. In another repo, run its own checks. A failure the merge caused belongs to the merge: fix it, judging it minor or major the same way.
 3. Delete every ref fetched: `git update-ref -d refs/rebaseline/<source>`.
 4. Commit: `chore: rebaseline onto baseline <short sha>`, `chore: rebaseline skills`, or `chore: vendor the <name> skill`.
 5. Report, per entry: the upstream commits taken (one line each), the local edits kept, and each conflict with how it was resolved.

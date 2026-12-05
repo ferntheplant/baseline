@@ -1,0 +1,67 @@
+// hk runs the git hooks and the same checks in CI. `mise install` installs the hooks.
+// The version in these two URLs must be the same as the `hk` version in mise.toml.
+amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
+
+// jactionlint reads `.github/` by default, and this repository keeps its workflows in
+// `.forgejo/`. Each command names the config file, which permits Forgejo's form of `uses:`.
+local jactionlintConfig = List("--config-file", ".forgejo/jactionlint.yaml")
+
+// The checks that need one file at a time, so they are correct on the staged files of a commit.
+// A builtin sets the command only. mise.toml installs the tool. Lint and tests need the full
+// project, so they are mise tasks, and CI runs them.
+local linters = new Mapping<String, Step> {
+  // Spell check. `_typos.toml` is the config.
+  ["typos"] = Builtins.typos
+  // Link check for Markdown, for the links to files of this repository only. `lychee.toml` is
+  // the config.
+  ["lychee"] = (Builtins.lychee) {
+    glob = List("**/*.md")
+  }
+  // Lint for the workflows in `.forgejo/`.
+  ["jactionlint"] = (Builtins.jactionlint) {
+    glob = List(".forgejo/workflows/*.y*ml")
+    check { command { argv = List("jactionlint") + jactionlintConfig + List("--format", "gcc", "{{files}}") } }
+    check_diff { command { argv = List("hk", "util", "sarif-diff", "--", "jactionlint") + jactionlintConfig + List("--format", "sarif", "{{files}}") } }
+    fix { command { argv = List("jactionlint") + jactionlintConfig + List("--fix", "{{files}}") } }
+  }
+  // Format check for each file type that Oxfmt knows. `oxfmt.config.ts` is the config. pnpm
+  // installs Oxfmt, and mise.toml puts it on PATH.
+  ["oxfmt"] = Builtins.oxfmt
+}
+
+hooks {
+  // A hook does not change files. Run `hk fix` to apply the fixes that the linters have.
+  ["pre-commit"] {
+    // Stash the unstaged changes, so each step checks only the content of the commit.
+    stash = "git"
+    steps {
+      // Secret scan of the staged content.
+      ["gitleaks"] = (Builtins.gitleaks) {
+        scan = "staged"
+      }
+      ...linters
+    }
+  }
+
+  ["commit-msg"] {
+    steps {
+      // `commitlint.config.mjs` is the config.
+      ["commitlint"] {
+        check = "commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+
+  // `hk check` and `hk fix`. CI runs `hk check --all`.
+  ["check"] {
+    steps {
+      // Secret scan of the work tree.
+      ["gitleaks"] = Builtins.gitleaks
+      ...linters
+    }
+  }
+  ["fix"] {
+    steps = linters
+  }
+}

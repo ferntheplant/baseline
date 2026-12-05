@@ -3,55 +3,52 @@ packages:
   - packages/*
   - tools/*
 
-# `prefer` makes `vp add` reach for a catalog entry when one exists, so a second
-# package cannot silently land on a different version of a shared dependency.
-catalogMode: prefer
+# `pnpm add` always goes through the catalog below. It writes `catalog:` to the package.json, and
+# it adds a new package to the catalog. It fails for a version that differs from the catalog.
+catalogMode: strict
 
-# `vp add` writes the exact version it resolved, never a `^` range; tools/workspace-conventions
-# holds every version here to that, and says why.
+# `pnpm add` writes the exact version, never a `^` range. tools/workspace-conventions holds each
+# version here to that rule, and its test says why.
 savePrefix: ""
 
-# One version of every shared dependency, named once; packages depend on `catalog:`.
-# .forgejo/workflows/dependency-bumps.yml opens a weekly PR bumping these to their newest
-# minor and patch versions, except the ones `updateConfig` below holds back.
+# A new release of a package can carry malicious code that nobody has found yet. pnpm refuses a
+# version that is less than 3 days old, in minutes. It checks each entry of pnpm-lock.yaml too, so
+# a lockfile with a newer version fails `pnpm install` in CI. `minimum_release_age` in mise.toml is
+# the same rule for the tools.
+minimumReleaseAge: 4320
+
+# One exact version of each dependency, for all TypeScript projects. A package depends on
+# `catalog:`, so an upgrade is always one diff in this file.
+#
+# Five entries move together, by hand: `@effect/tsgo` patches oxlint and oxlint-tsgolint, and each
+# of its releases supports a fixed list of Oxlint, oxlint-tsgolint, and TypeScript versions (the
+# "Supported Package Versions" table of its README). Ultracite's presets name each rule, and a
+# preset with a rule that the installed Oxlint lacks fails to load (BASELINE.md, "Effect").
 catalog:
-  "@commitlint/cli": 21.2.4
-  "@commitlint/config-conventional": 21.2.4
-  "@effect/platform-node": 4.1.1
-  "@effect/tsgo": 0.51.1
-  "@effect/vitest": 4.1.1
-  "@types/node": 24.19.2
-  effect: 4.1.1
-  fallow: 3.38.1
-  sherif: 1.13.0
-  taze: 21.3.0
+  "@effect/platform-node": 4.1.7
+  "@effect/tsgo": 0.74.1
+  "@effect/vitest": 4.1.7
+  "@types/node": 26.6.11
+  effect: 4.1.7
+  fallow: 3.52.0
+  oxfmt: 0.80.0
+  oxlint: 1.95.0
+  oxlint-tsgolint: 7.0.2009
   typescript: 7.0.2
-  ultracite: 8.0.0
-  vite: npm:@voidzero-dev/vite-plus-core@1.1.0
-  vite-plus: 1.1.0
+  ultracite: 8.3.2
+  vite: 8.4.0
+  vitest: 5.1.2
   yaml: 2.9.1
 
-# Upgraded by hand, together, never by the weekly bump: each of these is tied to the Oxlint that
-# vite-plus bundles. Both `pnpm update` and taze skip them.
-updateConfig:
-  ignoreDependencies:
-    # Vite+ and the Vite core it ships under the `vite` alias move as one release.
-    - vite
-    - vite-plus
-    # Each release supports a fixed list of Oxlint versions and patches the one vite-plus
-    # bundles (BASELINE.md, _Effect_).
-    - "@effect/tsgo"
-    # Its presets name every rule and fail to load on a bundled Oxlint that lacks one
-    # (BASELINE.md, _Lint presets_).
-    - ultracite
-
-# Vite+ ships its own Vite core under an alias; the override keeps every
-# transitive `vite` on that same build rather than the public package.
-overrides:
-  vite@*: "catalog:"
-
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: "*"
+# pnpm asks for approval of what a dependency wants to do. These two packages ship agent skills.
+# With the approval, `pnpm install` links each skill from `.agents/skills/` to the package in
+# `node_modules`, so a skill always agrees with the installed version of its tool. pnpm lists the
+# links in `.agents/skills/.gitignore`.
+permissions:
+  fallow:
+    # A list approves only the skills that it names. fallow also ships `fallow-setup`, which
+    # adds fallow to a project that does not have it. This repository already has fallow.
+    skills:
+      - fallow
+  ultracite:
+    skills: true

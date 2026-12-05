@@ -1,21 +1,12 @@
-entry = [
-  "src/index.{ts,tsx,js,jsx}",
-  "src/main.{ts,tsx,js,jsx}",
-  # Scripts invoked by the Vite Task runner (`command: "node scripts/smoke.ts"`) are never
-  # imported, so they need an explicit entry root to stay reachable.
-  "apps/*/scripts/*.ts",
-  "scripts/*.{ts,mjs}",
-]
+# fallow finds dead code, unused dependencies, duplicates, import cycles, and complex code in the
+# TypeScript workspace. `mise run fallow` runs it. Code that fallow reports as dead gets deleted.
+entry = ["src/index.{ts,tsx,js,jsx}", "src/main.{ts,tsx,js,jsx}"]
 dynamicallyLoaded = [
   # Files loaded at runtime with no static import: child-process spawns, filesystem-loaded
   # migrations, plugin directories a host discovers. Add an entry only for files that ARE
   # loaded at runtime; unreachable files are real dead code and should be deleted.
   "**/migrations/**",
 ]
-# Dependencies run only from a CI workflow, which fallow does not read: taze makes the weekly bump
-# PR (.forgejo/workflows/dependency-bumps.yml). Add a package here only when a workflow is its one
-# user; anything else it flags is real.
-ignoreDependencies = ["taze"]
 
 [workspaces]
 patterns = ["apps/*", "packages/*", "tools/*"]

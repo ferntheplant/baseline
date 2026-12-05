@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-$PWD}/.agents/hooks/mise-env.sh\"; [ -n \"$CLAUDE_ENV_FILE\" ] && ! grep -qsF \"$f\" \"$CLAUDE_ENV_FILE\" && printf '. \"%s\"\\n' \"$f\" >> \"$CLAUDE_ENV_FILE\"; true"
+          }
+        ]
+      }
+    ]
+  }
+}

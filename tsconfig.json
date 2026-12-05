@@ -1,4 +1,7 @@
 {
+  // One config for all TypeScript in the repository. A package adds a tsconfig.json of its own
+  // only when it needs a different option, such as the DOM types of a frontend. That file extends
+  // this one.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023"],
@@ -10,6 +13,9 @@
     "moduleResolution": "bundler",
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
+    // Refuses each syntax that has runtime code of its own: an `enum`, a namespace with code, and
+    // a parameter property. Node then runs a TypeScript file with no build step.
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": true,
@@ -22,7 +28,13 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitAny": true,
     "noEmit": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "plugins": [
+      // The Effect language service, for the editor. `effect-tsgo setup` installs it
+      // (BASELINE.md, "Effect"). Oxlint already reports each Effect diagnostic, so the editor
+      // plugin does not report it a second time.
+      { "name": "@effect/language-service", "diagnostics": false }
+    ]
   },
   "include": [
     "apps/**/*.ts",
@@ -37,8 +49,6 @@
     "tools/**/*.tsx",
     "tools/**/*.mts",
     "tools/**/*.cts",
-    "scripts/**/*.ts",
-    "commitlint.config.ts",
-    "vite.config.ts"
+    "*.config.ts"
   ]
 }

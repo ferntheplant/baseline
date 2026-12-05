@@ -1,16 +1,6 @@
 [files]
-# `.agents/`, `.forgejo/`, and `.vite-hooks/` hold prose and scripts worth checking; typos skips
-# hidden paths by default, so turning that off means excluding `.git/` by hand.
+# `.agents/` and `.forgejo/` hold prose and scripts worth a spell check. typos skips hidden paths
+# by default, so this turns that off and excludes `.git/` by hand.
 ignore-hidden = false
-# Generated, and full of hashes and package names that read as misspellings.
-extend-exclude = [".git/", "pnpm-lock.yaml"]
-
-[default]
-extend-ignore-re = [
-  # sherif's own rule id, misspelled upstream; the correct spelling does not match the rule.
-  "non-existant-packages",
-]
-
-[default.extend-words]
-# The package-lint tool, not a misspelled "sheriff".
-sherif = "sherif"
+# Generated files. Their hashes and package names read as spelling errors.
+extend-exclude = [".git/", "mise.lock", ".mise/locks/", "pnpm-lock.yaml"]

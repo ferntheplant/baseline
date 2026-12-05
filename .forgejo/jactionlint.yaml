@@ -1,0 +1,6 @@
+# The config of jactionlint, which lints the workflows in `.forgejo/workflows/`. hk.pkl gives this
+# path to jactionlint, which reads `.github/jactionlint.yaml` by default.
+
+# Forgejo Actions, not GitHub Actions. jactionlint then accepts a `uses:` with a full URL, which
+# Forgejo permits.
+platform: forgejo

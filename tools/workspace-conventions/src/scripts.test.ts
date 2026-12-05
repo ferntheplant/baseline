@@ -1,96 +1,57 @@
-// Script names are a contract between packages and the root: `vp run -r <name>` reaches every
-// package that defines `<name>`, so a bare name means "fan this out". This test holds the workspace
-// to the names below, from inside the gate's `vp run -r test`.
+// A package.json has no `scripts`. A mise task is the one place that says how a verb runs:
+// `mise run test` in a project, or `mise run '//...:test'` for all projects. A script would be a
+// second place, with a second name, that CI does not run.
+//
+// The root has one exception: `prepare`, a lifecycle script that pnpm runs after each install, in
+// CI too. It patches Oxlint for the Effect lint rules (BASELINE.md, "Effect"). No mise hook runs
+// at that moment.
 
-import { globSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
 
-import { describe, expect, it } from "vite-plus/test";
+import { isObject, manifests, read } from "./workspace.ts";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
-
-// The only names `vp run -r` fans out. Anything else a package runs is namespaced
-// (`db:migrate`, `gen:routes`) and run with `--filter`.
-const VERBS = new Set(["build", "dev", "test"]);
-
-// Workspace-wide checks run once, as built-ins against the root config (`vp check` reads the root
-// `lint` block even from inside a package). A package script by one of these names, namespaced or
-// not, either repeats that config or drifts from it, and `vp run check` would no longer mean
-// `vp check`.
-const RESERVED = new Set(["check", "fmt", "format", "lint", "typecheck"]);
-
-// The root holds only composite commands; per-package work lives in the packages.
-const ROOT_SCRIPTS = ["prepare", "ready"];
-
-const misnamed = (scripts: string[]): string[] =>
-  scripts.filter((name) => {
-    const colon = name.indexOf(":");
-    const head = colon === -1 ? name : name.slice(0, colon);
-    return RESERVED.has(head) || (colon === -1 && !VERBS.has(name));
-  });
-
-// The one part of a package.json this test reads: the names in `scripts`, if any.
+// The one part of a package.json that this test reads.
 interface Manifest {
   readonly scripts?: object;
 }
 
 const isManifest = (value: unknown): value is Manifest =>
-  typeof value === "object" &&
-  value !== null &&
-  (!("scripts" in value) ||
-    (typeof value.scripts === "object" && value.scripts !== null));
+  isObject(value) && (!("scripts" in value) || isObject(value.scripts));
 
-const scriptsOf = (manifest: string): string[] => {
-  const parsed: unknown = JSON.parse(
-    readFileSync(`${root}${manifest}`, "utf-8")
-  );
-  if (!isManifest(parsed)) {
-    throw new TypeError(`${manifest} is not a package manifest`);
-  }
-  return Object.keys(parsed.scripts ?? {});
-};
+// The names of the scripts of a package.json.
+const scriptsOf = (manifest: Manifest): string[] =>
+  Object.keys(manifest.scripts ?? {});
 
-// The `packages` globs in pnpm-workspace.yaml.
-const manifests = globSync(
-  ["apps/*/package.json", "packages/*/package.json", "tools/*/package.json"],
-  {
-    cwd: root,
-  }
-).toSorted();
+const ROOT_SCRIPTS = ["prepare"];
 
-describe(misnamed, () => {
-  it("allows the shared verbs and namespaced names", () => {
-    expect(
-      misnamed(["test", "build", "dev", "db:migrate", "gen:routes"])
-    ).toStrictEqual([]);
+describe(scriptsOf, () => {
+  it("finds no script in a package.json with no `scripts` or with empty `scripts`", () => {
+    expect(scriptsOf({})).toStrictEqual([]);
+    expect(scriptsOf({ scripts: {} })).toStrictEqual([]);
   });
 
-  it("rejects reserved names, namespaced or not, and bare names outside the verbs", () => {
+  it("finds each script by its name", () => {
     expect(
-      misnamed(["lint", "check:types", "fmt", "start", "test"])
-    ).toStrictEqual(["lint", "check:types", "fmt", "start"]);
+      scriptsOf({ scripts: { build: "tsc", test: "vitest" } })
+    ).toStrictEqual(["build", "test"]);
   });
 });
 
 describe("workspace packages", () => {
-  it("finds the packages it checks", () => {
+  it("finds the packages that it checks", () => {
     expect(manifests).toContain("tools/workspace-conventions/package.json");
   });
 
-  it.each(manifests)("%s has a test script", (manifest) => {
-    expect(scriptsOf(manifest)).toContain("test");
-  });
-
-  it.each(manifests)(
-    "%s uses only shared verbs and namespaced names",
+  it.each(manifests.filter((manifest) => manifest !== "package.json"))(
+    "%s has no scripts",
     (manifest) => {
-      expect(misnamed(scriptsOf(manifest))).toStrictEqual([]);
+      expect(scriptsOf(read(manifest, isManifest))).toStrictEqual([]);
     }
   );
-});
 
-describe("root package", () => {
-  it("holds only composite commands", () => {
-    expect(scriptsOf("package.json").toSorted()).toStrictEqual(ROOT_SCRIPTS);
+  it("the root package.json has only the `prepare` script", () => {
+    expect(scriptsOf(read("package.json", isManifest))).toStrictEqual(
+      ROOT_SCRIPTS
+    );
   });
 });

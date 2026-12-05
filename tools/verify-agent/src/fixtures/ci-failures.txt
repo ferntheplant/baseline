@@ -1,0 +1,292 @@
+[//:lint] $ oxlint *.ts *.mjs
+[//:check] $ hk check --all
+[//tools/verify-agent:lint] $ oxlint
+[//tools/workspace-conventions:test] $ vitest run --config "$BASELINE_ROOT/vitest.config.ts" --reporter=minimal
+[//packages/example:lint] $ oxlint
+[//tools/verify-agent:test] $ vitest run --config "$BASELINE_ROOT/vitest.config.ts" --reporter=minimal
+[//tools/workspace-conventions:lint] $ oxlint
+[//packages/example:test] $ vitest run --config "$BASELINE_ROOT/vitest.config.ts" --reporter=minimal
+[//:check]   files - Fetching git status
+[//:check]   files - Fetching all files in repo
+[//:check]   files - Fetching all files in repo (80 files)
+[//:check] ✔ files - Fetching all files in repo (80 files)
+[//:check] ❯ gitleaks
+[//:check]   gitleaks – 79 files –  – gitleaks dir --redact --verbose --no-banner .
+[//:check] ❯ typos
+[//:check]   typos – 79 files –  – status=0
+[//:check] output=$(typos --force-exclude --diff .agents/hooks/mise-env.sh …) || status=$?
+[//:check] [ -z "$output" ] && exit "$status"
+[//:check] printf "%s" "$output"
+[//:check] exit 1
+[//:check] ❯ lychee
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check] ❯ jactionlint
+[//:check]   jactionlint – 2 files – .forgejo/workflows/*.y*ml – jactionlint --config-file .forgejo/jactionlint.yaml --format gcc .forgejo/workflows/ci.yml …
+[//:check] ❯ oxfmt
+[//:check]   oxfmt – 69 files – **/*.js **/*.mjs **/*.cjs **/*.ts **/*.mts **/*.cts **/*.jsx **/*.tsx **/*.mdx **/*.vue **/*.json **/*.jsonc **/*.json5 **/*.yaml **/*.yml **/*.toml **/*.md **/*.markdown **/*.html **/*.htm **/*.css **/*.scss **/*.less **/*.graphql **/*.gql **/*.handlebars **/*.hbs – oxfmt --check --no-error-on-unmatched-pattern .agents/settings.json …
+[//:check]   lychee – Issues found in 3 inputs. Find details below.
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check]   lychee – [AGENTS.md]:
+[//:check]   lychee – [ERROR] file:///repo/commitlint.config.ts (at 14:95) | File not found. Check if file exists and path is correct
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check]   lychee – [BASELINE.md]:
+[//:check]   lychee – [ERROR] file:///repo/.forgejo/workflows/dependency-bumps.yml (at 107:23) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/.forgejo/workflows/dependency-bumps.yml (at 14:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/.node-version (at 19:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/.vite-hooks (at 21:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/commitlint.config.ts (at 12:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/scripts/link-agents.ts (at 29:184) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/tools/ready-agent (at 24:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/tools/ready-agent (at 95:1) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/vite.config.ts (at 75:116) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/vite.config.ts (at 97:69) | File not found. Check if file exists and path is correct
+[//:check]   lychee – [ERROR] file:///repo/vite.config.ts (at 9:3) | File not found. Check if file exists and path is correct
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check]   lychee – [README.md]:
+[//:check]   lychee – [ERROR] file:///repo/apps/example/src/index.ts (at 31:94) | File not found. Check if file exists and path is correct
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check]   lychee – 🔍 93 Total (in 67ms) 🔗 58 Unique ✅ 65 OK 🚫 13 Errors 👻 15 Excluded
+[//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
+[//:check] ✗ lychee
+[//:check] ✗ lychee – ERROR
+[//:check] ❯ gitleaks – aborted
+[//:check] ⚠ gitleaks – aborted
+[//:check] ❯ typos – aborted
+[//:check] ⚠ typos – aborted
+[//:check] ❯ jactionlint – aborted
+[//:check] ⚠ jactionlint – aborted
+[//:check] ❯ oxfmt – aborted
+[//:check] ⚠ oxfmt – aborted
+[//:check] 
+[//:check] lychee stderr:
+[//:check] Issues found in 3 inputs. Find details below.
+[//:check] 
+[//:check] [AGENTS.md]:
+[//:check] [ERROR] file:///repo/commitlint.config.ts (at 14:95) | File not found. Check if file exists and path is correct
+[//:check] 
+[//:check] [BASELINE.md]:
+[//:check] [ERROR] file:///repo/.forgejo/workflows/dependency-bumps.yml (at 107:23) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/.forgejo/workflows/dependency-bumps.yml (at 14:3) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/.node-version (at 19:3) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/.vite-hooks (at 21:3) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/commitlint.config.ts (at 12:3) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/scripts/link-agents.ts (at 29:184) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/tools/ready-agent (at 24:3) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/tools/ready-agent (at 95:1) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/vite.config.ts (at 75:116) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/vite.config.ts (at 97:69) | File not found. Check if file exists and path is correct
+[//:check] [ERROR] file:///repo/vite.config.ts (at 9:3) | File not found. Check if file exists and path is correct
+[//:check] 
+[//:check] [README.md]:
+[//:check] [ERROR] file:///repo/apps/example/src/index.ts (at 31:94) | File not found. Check if file exists and path is correct
+[//:check] 
+[//:check] 🔍 93 Total (in 67ms) 🔗 58 Unique ✅ 65 OK 🚫 13 Errors 👻 15 Excluded
+[//:check] 
+[//:check] See /repo/.git/hk/output.log for full command output, or /repo/.git/hk/output for one file per step
+[//:fallow] $ fallow
+[//tools/verify-agent:test] 
+[//tools/verify-agent:test]  RUN  v5.1.2 /repo/tools/verify-agent
+[//tools/verify-agent:test] 
+[//tools/workspace-conventions:test] 
+[//tools/workspace-conventions:test]  RUN  v5.1.2 /repo/tools/workspace-conventions
+[//tools/workspace-conventions:test] 
+[//packages/example:test] 
+[//packages/example:test]  RUN  v5.1.2 /repo/packages/example
+[//packages/example:test] 
+[//:fallow]    0.004589000s  WARN fallow: Workspace pattern 'apps/*' in 'pnpm-workspace.yaml' names directory 'apps', which does not exist. Fallow analyzes no package from it. Unused catalog entries are not reported in this run, because packages in that directory can use them. Create the directory before the run, or remove the pattern.
+[//:fallow] loaded config: /repo/fallow.toml
+[//:fallow] fallow: 1 workspace discovery diagnostic. Run `fallow workspaces`.
+[//:fallow]    0.040169583s  WARN Graph cache decoded but not reused: resolver, entry points, or plugins changed
+[//:fallow] 
+[//:fallow] ■ Metrics: dead files 5.0% (1 of 20) · dead exports 4.3% (1 of 23) · MI 93.2 (good)
+[//:fallow]   20 files analyzed
+[//:fallow]   13 entry points detected (10 plugin, 2 package.json, 1 default index)
+[//:fallow] ── Unused Code ─────────────────────────────────────
+[//:fallow] 
+[//:fallow] ● Unused files (1)
+[//:fallow]   packages/example/src/zz-tmp.ts
+[//:fallow]   Files not reachable from any entry point
+[//:fallow]   https://fallow.tools/docs/rules/unused-file/
+[//:fallow] 
+[//:fallow] ● Unused exports (1)
+[//:fallow]   1 refactoring target: start with tools/workspace-conventions/src/workspace.ts (high impact)
+[//:fallow] 
+[//:fallow] ── Dead Code ──────────────────────────────────────
+[//:fallow] 
+[//:fallow]   tools/verify-agent/src/condense.ts
+[//:fallow]     :60 trim
+[//:fallow]   Exported symbols with no known consumers
+[//:fallow]   https://fallow.tools/docs/rules/unused-export/
+[//:fallow] 
+[//:fallow] ✗ 1 file · 1 export (0.05s)
+[//:fallow] 
+[//:fallow] ── Duplication ────────────────────────────────────
+[//:fallow] note: skipped 7 files matching default duplicates ignores
+[//:fallow]   (--explain-skipped for the list)
+[//:fallow] 
+[//:fallow] ✓ No code duplication found (0.00s)
+[//:fallow] 
+[//:fallow] ── Complexity ─────────────────────────────────────
+[//:fallow] 
+[//:fallow] ■ Metrics: 1,155 LOC · dead files 5.0% · dead exports 4.3% · avg cyclomatic 1.6 · p90 cyclomatic 2 · maintainability 93.2 (good) · 0 churn hotspots (since 6 months)
+[//:fallow]   Cyclomatic units: functions 121, module scopes 3, templates 0
+[//:fallow]   Module scope: max cyclomatic 5; included in metrics, not function findings
+[//:fallow] 
+[//:fallow] ● High complexity functions (3)
+[//:fallow]   No coverage file found, so CRAP scores are a static estimate. Pass `--coverage <coverage-final.json>` for measured scores, or raise `health.maxCrap`.
+[//:fallow]   tools/verify-agent/src/condense.ts
+[//:fallow]     :83 outputsOf HIGH
+[//:fallow]            8   cyclomatic    5   cognitive   19 lines
+[//:fallow]           72.0 ! CRAP
+[//:fallow]     :104 <arrow> HIGH
+[//:fallow]            8   cyclomatic    3   cognitive    8 lines
+[//:fallow]           72.0 ! CRAP
+[//:fallow]     :124 condense HIGH
+[//:fallow]            7   cyclomatic    7   cognitive   42 lines
+[//:fallow]           56.0 ! CRAP
+[//:fallow]   Functions exceeding cyclomatic, cognitive, or CRAP thresholds; ! marks the
+[//:fallow]   dimension that breached
+[//:fallow]   https://fallow.tools/docs/explanations/health/#complexity-metrics
+[//:fallow]   To suppress: // fallow-ignore-next-line complexity
+[//:fallow] 
+[//:fallow] ● File health scores (15 files) · sorted by triage concern
+[//:fallow] 
+[//:fallow]    79.7    tools/verify-agent/src/condense.ts              risk
+[//:fallow]             166 LOC    1 fan-in    1 fan-out   50% dead  0.25 density  72.0 risk
+[//:fallow] 
+[//:fallow]    89.5    tools/workspace-conventions/src/workspace.ts    risk
+[//:fallow]              89 LOC    3 fan-in    0 fan-out    0% dead  0.35 density  17.6 risk
+[//:fallow] 
+[//:fallow]    88.5    tools/workspace-conventions/src/tasks.test.ts   risk
+[//:fallow]              97 LOC    0 fan-in    1 fan-out    0% dead  0.29 density  10.4 risk
+[//:fallow] 
+[//:fallow]    93.3    tools/verify-agent/src/main.ts                  risk
+[//:fallow]              48 LOC    0 fan-in    3 fan-out    0% dead  0.04 density  6.0 risk
+[//:fallow] 
+[//:fallow]    90.6    tools/workspace-conventions/src/scripts.test.ts  risk
+[//:fallow]              58 LOC    0 fan-in    1 fan-out    0% dead  0.22 density  4.9 risk
+[//:fallow] 
+[//:fallow]    91.2    tools/workspace-conventions/src/versions.test.ts  structure
+[//:fallow]             143 LOC    0 fan-in    1 fan-out    0% dead  0.20 density  2.9 risk
+[//:fallow] 
+[//:fallow]    97.0    tools/verify-agent/src/full-output.ts           risk
+[//:fallow]              68 LOC    2 fan-in    0 fan-out    0% dead  0.10 density  2.9 risk
+[//:fallow] 
+[//:fallow]    91.4    packages/example/src/greeter.test.ts            structure
+[//:fallow]              33 LOC    0 fan-in    2 fan-out    0% dead  0.21 density  1.2 risk
+[//:fallow] 
+[//:fallow]    93.9    tools/verify-agent/src/full-output.test.ts      structure
+[//:fallow]             125 LOC    0 fan-in    1 fan-out    0% dead  0.11 density  1.2 risk
+[//:fallow] 
+[//:fallow]    98.2    oxlint.config.ts                                risk
+[//:fallow]             109 LOC    0 fan-in    0 fan-out    0% dead  0.06 density  2.0 risk
+[//:fallow] 
+[//:fallow]   ... and 5 more files (--format json for full list)
+[//:fallow] 
+[//:fallow]   Sorted by triage concern: the larger of low-MI concern and CRAP risk. The risk
+[//:fallow]   / structure tag marks which one placed each file. MI reflects complexity,
+[//:fallow]   coupling, and dead code; risk reflects untested complexity (CRAP) and can
+[//:fallow]   diverge from MI. Risk: low <15, moderate 15-30, high >=30. CRAP scores are a
+[//:fallow]   static estimate from export references (85% direct, 40% indirect, 0%
+[//:fallow]   untested). Pass `--coverage <coverage-final.json>` for measured scores.
+[//:fallow]   https://fallow.tools/docs/explanations/health/#file-health-scores
+[//:fallow] 
+[//:fallow] ● Refactoring targets (1)
+[//:fallow]   1 medium
+[//:fallow]     score = quick-win ROI (higher = better) · pri = absolute priority
+[//:fallow] 
+[//:fallow]     9.8  pri:19.5    tools/workspace-conventions/src/workspace.ts
+[//:fallow]          high impact · effort:medium · confidence:medium  Split high-impact file (89 LOC), 3 dependents amplify every change
+[//:fallow]          importers: tools/workspace-conventions/src/scripts.test.ts (isObject, manifests, read); tools/workspace-conventions/src/tasks.test.ts (packages, readText, root); tools/workspace-conventions/src/versions.test.ts (Versions, isObject, isVersions, manifests, read, workspace)
+[//:fallow] 
+[//:fallow]   Prioritized refactoring recommendations based on complexity, churn, and
+[//:fallow]   coupling signals
+[//:fallow]   https://fallow.tools/docs/explanations/health/#refactoring-targets
+[//:fallow] 
+[//:fallow] ✗ 3 above threshold · 121 analyzed · maintainability 93.2 (good) (0.17s)
+[//:fallow] 
+[//:fallow] Failed: dead-code (2 issues), health (3 above threshold): start with tools/workspace-conventions/src/workspace.ts
+[//tools/verify-agent:lint] src/full-output.ts:25:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:28:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:51:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:54:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:61:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:65:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.ts:66:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/run.ts:29:5: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/run.ts:33:5: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/run.ts:37:5: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/condense.ts:132:5: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/condense.ts:134:5: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/condense.ts:145:7: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.test.ts:17:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/full-output.test.ts:36:3: error anti-slop(require-readable-spacing): Expected blank line before this statement.
+[//tools/verify-agent:lint] src/run.ts:43:67: warning effecttsgo(prefer-effect-array): Consider effect/Array.join instead of native Array.join. Accepts strings and requires an explicit separator.
+[//tools/verify-agent:lint] src/full-output.ts:27:6: warning effecttsgo(prefer-effect-array): Consider effect/Array.sort instead of native Array.toSorted. Requires an explicit Order instead of native default ordering or a numeric comparator.
+[//tools/verify-agent:lint] src/full-output.ts:26:6: warning effecttsgo(prefer-effect-array): Consider effect/Array.filter instead of native Array.filter. The callback type accepts (value, index), with no array parameter or thisArg; sparse-array holes are visited.
+[//tools/verify-agent:lint] src/full-output.ts:53:6: warning effecttsgo(prefer-effect-string): Consider effect/String.replace instead of native String.replace. Requires a string replacement; replacer callbacks are not accepted.
+[//tools/verify-agent:lint] src/full-output.ts:52:6: warning effecttsgo(prefer-effect-string): Consider effect/String.replaceAll instead of native String.replaceAll. Requires a string replacement; replacer callbacks are not accepted.
+[//tools/verify-agent:lint] src/condense.ts:57:9: warning effecttsgo(prefer-effect-array): Consider effect/Array.filter instead of native Array.filter. The callback type accepts (value, index), with no array parameter or thisArg; sparse-array holes are visited.
+[//tools/verify-agent:lint] src/condense.ts:104:9: warning effecttsgo(prefer-effect-array): Consider effect/Array.flatMap instead of native Array.flatMap. Callbacks must return arrays; the callback type accepts (value, index), with no array parameter or thisArg, and sparse-array holes are visited.
+[//tools/verify-agent:lint] src/condense.ts:117:14: warning effecttsgo(prefer-effect-array): Consider effect/Array.filter instead of native Array.filter. The callback type accepts (value, index), with no array parameter or thisArg; sparse-array holes are visited.
+[//tools/verify-agent:lint] src/condense.ts:131:27: warning effecttsgo(prefer-effect-array): Consider effect/Array.findFirstIndex instead of native Array.findIndex. Returns Option<number>, with None replacing -1; the callback type accepts (value, index), with no array parameter or thisArg.
+[//tools/verify-agent:lint] src/condense.ts:140:16: warning effecttsgo(prefer-effect-array): Consider effect/Array.some instead of native Array.some. The callback type accepts (value, index), with no array parameter or thisArg.
+[//tools/verify-agent:lint] src/condense.ts:154:9: warning effecttsgo(prefer-effect-array): Consider effect/Array.join instead of native Array.join. Accepts strings and requires an explicit separator.
+[//tools/verify-agent:lint] src/condense.ts:164:26: warning effecttsgo(prefer-effect-array): Consider effect/Array.join instead of native Array.join. Accepts strings and requires an explicit separator.
+[//tools/verify-agent:lint] src/condense.ts:57:31: warning effecttsgo(prefer-effect-string): Consider effect/String.trim instead of native String.trim. Same runtime behavior; the literal result type only removes spaces, \n, \t, and \r.
+[//tools/verify-agent:lint] src/condense.ts:116:21: warning effecttsgo(prefer-effect-string): Consider effect/String.startsWith instead of native String.startsWith. Same runtime behavior.
+[//tools/verify-agent:lint] src/condense.ts:130:31: warning effecttsgo(prefer-effect-string): Consider effect/String.split instead of native String.split. Returns a NonEmptyArray, so splitting an empty string by "" returns [""] instead of []; there is no limit parameter.
+[//tools/verify-agent:lint] src/run.test.ts:13:3: warning effecttsgo(prefer-effect-array): Consider effect/Array.join instead of native Array.join. Accepts strings and requires an explicit separator.
+[//tools/verify-agent:lint] src/main.ts:22:25: error typescript(consistent-return): Function expected a return value.
+[//tools/verify-agent:lint] src/full-output.test.ts:33:17: warning effecttsgo(prefer-effect-array): Consider effect/Array.map instead of native Array.map. The callback type accepts (value, index), with no array parameter or thisArg.
+[//tools/verify-agent:lint] src/full-output.test.ts:80:49: warning effecttsgo(prefer-effect-array): Consider effect/Array.sort instead of native Array.toSorted. Requires an explicit Order instead of native default ordering or a numeric comparator.
+[//tools/verify-agent:lint] src/full-output.test.ts:106:49: warning effecttsgo(prefer-effect-array): Consider effect/Array.sort instead of native Array.toSorted. Requires an explicit Order instead of native default ordering or a numeric comparator.
+[//packages/example:test]  ❯ src/zz-tmp.test.ts (1 test | 1 failed) 6ms
+[//packages/example:test]    ❯ zz (1)
+[//packages/example:test]      × fails on purpose 5ms
+[//tools/workspace-conventions:test] 
+[//tools/workspace-conventions:test]  Test Files  3 passed (3)
+[//tools/workspace-conventions:test]       Tests  26 passed (26)
+[//tools/workspace-conventions:test]    Start at  01:57:13
+[//tools/workspace-conventions:test]    Duration  283ms (transform 48%, import 39%, tests 9%, worker 4%)
+[//tools/workspace-conventions:test] 
+[//packages/example:test] 
+[//packages/example:test] ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+[//packages/example:test] 
+[//packages/example:test]  FAIL  src/zz-tmp.test.ts > zz > fails on purpose
+[//packages/example:test] AssertionError: expected 1 to be 2 // Object.is equality
+[//packages/example:test] 
+[//packages/example:test] - Expected
+[//packages/example:test] + Received
+[//packages/example:test] 
+[//packages/example:test] - 2
+[//packages/example:test] + 1
+[//packages/example:test] 
+[//packages/example:test]  ❯ src/zz-tmp.test.ts:5:15
+[//packages/example:test]       3| describe("zz", () => {
+[//packages/example:test]       4|   it("fails on purpose", () => {
+[//packages/example:test]       5|     expect(1).toBe(2);
+[//packages/example:test]        |               ^
+[//packages/example:test]       6|   });
+[//packages/example:test]       7| });
+[//packages/example:test] 
+[//packages/example:test] ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+[//packages/example:test] 
+[//packages/example:test] 
+[//packages/example:test]  Test Files  1 failed | 1 passed (2)
+[//packages/example:test]       Tests  1 failed | 3 passed (4)
+[//packages/example:test]    Start at  01:57:13
+[//packages/example:test]    Duration  347ms (import 69%, transform 26%, tests 4%, worker 2%)
+[//packages/example:test] 
+[//tools/verify-agent:test] 
+[//tools/verify-agent:test]  Test Files  2 passed (2)
+[//tools/verify-agent:test]       Tests  6 passed (6)
+[//tools/verify-agent:test]    Start at  01:57:13
+[//tools/verify-agent:test]    Duration  498ms (import 85%, tests 6%, worker 5%, transform 4%)
+[//tools/verify-agent:test] 
+ERROR 4 task(s) failed:
+[//:check] exited with status 2
+[//tools/verify-agent:lint] exited with status 1
+[//:fallow] exited with status 1
+[//packages/example:test] exited with status 1
+[//:check] ERROR task failed

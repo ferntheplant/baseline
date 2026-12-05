@@ -1,0 +1,60 @@
+name: PR
+
+# A squash merge uses the title of the pull request as the subject of the commit, and the
+# description as its body. So the title must obey the same rules as a commit message, and the
+# description must say what the pull request changes. This is a workflow of its own because it
+# also runs on `edited`: a change to the title or to the description must run the checks again,
+# but not all of CI.
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  describe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # commitlint reads commitlint.config.mjs from the checkout.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only the tools that this job runs. commitlint needs Node.
+      - name: Install commitlint
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          # The same mise as ci.yml.
+          version: 2026.11.14
+          install_args: node npm:@commitlint/cli
+
+      # The title goes through an environment variable, so the shell does not run its text.
+      - name: Check the PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | commitlint --verbose
+
+      # Runs when the title check fails too, so one run reports both. An HTML comment does not
+      # count: a template or a review bot can put one in the description.
+      - name: Check the PR description
+        if: ${{ !cancelled() }}
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          stripped="$(printf '%s' "$PR_BODY" | python3 -c 'import re, sys; print(re.sub(r"<!--.*?-->", "", sys.stdin.read(), flags=re.S).strip(), end="")')"
+          if [ "${#stripped}" -lt 40 ]; then
+            echo "::error::The description of the pull request must have 40 characters or more of context."
+            exit 1
+          fi

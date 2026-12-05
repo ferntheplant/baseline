@@ -1,35 +1,33 @@
 # baseline
 
-A Vite+ monorepo template: the toolchain every repo here starts from, already wired together. Ultracite's lint and format presets, strict TypeScript, a dependency catalog at exact versions with a weekly bump PR, git hooks and CI around one gate (`vp run ready`), and agent instructions and skills.
+A template for a TypeScript monorepo: the toolchain every repo here starts from, already wired together. mise installs each tool and runs the tasks, hk runs the git hooks, and Ultracite's presets set the lint and format rules. Effect v4 is set up with its lint rules and a sample package. The dependency catalog has exact versions, CI runs one gate (`mise run ci`), and agent instructions and skills are in place.
 
-[`BASELINE.md`](./BASELINE.md) says what each piece is and why. It ships into every generated repo, and `/rebaseline` keeps it current there; this README describes the template, and a generated repo replaces it with its own.
+[`BASELINE.md`](./BASELINE.md) says what each piece is and why. It ships into every generated repo, and `/rebaseline` keeps it current there. This README describes the template, and a generated repo replaces it with its own.
 
-## Generating a project from it
+## Make a project from it
 
-Set up the machine as [`BASELINE.md`](./BASELINE.md#prerequisites) describes, then:
+Set up the machine as [`BASELINE.md`](./BASELINE.md#set-up-a-fresh-machine-or-a-fresh-clone) describes. Then make the new repository in one of these ways. Each gives a new history with one commit, and keeps the symlinks:
 
-```bash
-vp create github:ferntheplant/baseline
-```
+- **Forgejo**: **Use this template** on the baseline repository.
+- **GitHub**: `gh repo create <name> --template ferntheplant/baseline --clone`.
+- **Plain git**: `git clone https://github.com/ferntheplant/baseline.git <name>`, then `rm -rf .git && git init` in the clone.
 
-Answer the prompts — the first one is the target directory, so the new project is named there and needs no renaming afterwards. On **Which coding agent instruction files**, take the default (`AGENTS.md, CLAUDE.md`) or answer none; both give you `CLAUDE.md` symlinked to `AGENTS.md`. When asked whether to append the Vite+ instructions to the existing `AGENTS.md`, answer **Skip**. Selecting `CLAUDE.md` alone is the one answer to avoid — Vite+ then writes a real `CLAUDE.md` holding only its own boilerplate, and the house rules in `AGENTS.md` never reach Claude Code.
-
-Then, in the new directory, run `mise trust && mise install`. That leaves a fresh repo on `main` with no commits, no template history, dependencies installed, and the commit hooks configured.
-
-Non-interactively (`--no-interactive`), pass `--git` for the repo and expect the directory to be named after the template, since `--directory` is rejected for remote templates:
+In the new repository, run:
 
 ```bash
-vp create github:ferntheplant/baseline --git --no-interactive && mv baseline <name>
+mise trust
+mise install
+mise run init <name>
 ```
 
-`git clone https://github.com/ferntheplant/baseline.git <name>` works too, if you would rather delete `.git` yourself; then run `mise trust && mise install && vp install` in the clone.
+`init` renames the `@baseline/` packages to `@<name>/`, puts the name in the [`AGENTS.md`](./AGENTS.md) heading, and replaces this README with a stub. It also deletes [`TODO.md`](./TODO.md), which is the list of work on baseline itself, and then it deletes itself. It prints the steps that come next:
 
-## Then, in the new repo
+1. Fill in [`ABSTRACT.md`](./ABSTRACT.md) (what this project is, and what it is not), and start [`CONTEXT.md`](./CONTEXT.md) with the project's first terms.
+2. Record which baseline commit the repo came from: run `/rebaseline init` in Claude Code, or ask another agent to run the init step of the `rebaseline` skill. It writes `.baseline.jsonc`, which is how the repo takes baseline's later changes; see [`BASELINE.md`](./BASELINE.md#taking-upstream-changes).
+3. Rename or replace [`packages/example`](./packages/example/).
+4. Run `mise run ci`, then make the first commit and push it to a new Forgejo repo.
+5. Configure the [manual Forgejo settings](./BASELINE.md#manual-forgejo-settings). They cannot be committed.
 
-1. Record which baseline commit the repo came from: run `/rebaseline init` in Claude Code, or ask another agent to run the init step of the `rebaseline` skill. It writes `.baseline.jsonc`, which is how the repo takes baseline's later changes; see [`BASELINE.md`](./BASELINE.md#taking-upstream-changes).
-2. Rename the root package: `@baseline/root` → `@<yourname>/root` in `package.json`.
-3. Rename or replace `apps/example`, keeping at least one package with a `build` script; its [`src/index.ts`](./apps/example/src/index.ts) says why.
-4. Fill in [`ABSTRACT.md`](./ABSTRACT.md) (what this project is, and what it is not) and start [`CONTEXT.md`](./CONTEXT.md) with the project's first terms, then put the project's name in the [`AGENTS.md`](./AGENTS.md) heading.
-5. Replace this README with the project's own.
-6. `vp run ready`, then make the first commit and push it to a new Forgejo repo.
-7. Configure the [manual Forgejo settings](./BASELINE.md#manual-forgejo-settings) — they cannot be committed.
+## Manual settings of the template itself
+
+Mark baseline as a template, so that **Use this template** appears: **Settings → Repository → Template repository** on Forgejo, and **Settings → General → Template repository** on the GitHub mirror.
