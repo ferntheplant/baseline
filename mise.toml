@@ -2,7 +2,7 @@
 # machine and CI the same versions. BASELINE.md says how to set up a fresh clone.
 
 # The oldest mise that this config is tested with.
-min_version = "2026.11.14"
+min_version = "2026.12.13"
 
 # Each directory below with a mise.toml is a project with tasks of its own. A project gets the
 # tools and the environment of this file. `mise run //packages/example:test` runs one task, and
@@ -11,6 +11,9 @@ monorepo_root = true
 
 [monorepo]
 config_roots = ["apps/*", "packages/*", "tools/*"]
+# Keep one unified lockfile at the repository root instead of per-project lockfiles (the default
+# starting in mise 2027.6.0).
+lockfile = true
 
 [env]
 # The TypeScript tools (oxlint, oxfmt, vitest, fallow, effect-tsgo) are dependencies in the pnpm
