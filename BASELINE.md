@@ -58,7 +58,7 @@ A clone that a Vite+ version of baseline set up has `core.hooksPath` in its git 
 | [`_typos.toml`](./_typos.toml) | Spell-check exceptions |
 | [`fallow.toml`](./fallow.toml) | Dead-code, duplication, and complexity analysis |
 | [`.forgejo/workflows/`](./.forgejo/workflows/) | CI; see [What runs where](#what-runs-where) |
-| [`.forgejo/jactionlint.yaml`](./.forgejo/jactionlint.yaml) | The lint config of the workflows |
+| [`.forgejo/arbitre.yaml`](./.forgejo/arbitre.yaml) | The lint config of the workflows |
 | [`.forgejo/default_merge_message/SQUASH_TEMPLATE.md`](./.forgejo/default_merge_message/SQUASH_TEMPLATE.md) | The squash commit's message; see [Manual Forgejo settings](#3-squash-merge-only-with-the-prs-title-and-description) |
 | [`packages/example/`](./packages/example/) | A sample Effect package: a service, a layer, a Schema, a typed error, and its tests |
 | [`tools/verify-agent/`](./tools/verify-agent/) | `mise run verify:agent`: the gate condensed for agents, written in Effect. Keep it. |
@@ -115,7 +115,7 @@ A task that is not one of the shared verbs has a namespace in its name, for exam
 | Check | git hooks | `mise run ci` | CI |
 | --- | --- | --- | --- |
 | gitleaks | staged changes | work tree | work tree, and each commit of the PR |
-| typos, lychee, jactionlint, Oxfmt | staged files | all files | all files |
+| typos, lychee, arbitre, Oxfmt | staged files | all files | all files |
 | Oxlint (lint and type check) |  | each project | each project |
 | the tests of each project |  | yes | yes |
 | fallow |  | whole workspace | whole workspace |
@@ -129,7 +129,7 @@ A hook does not change your files. These commands run the same checks by hand:
 ```sh
 hk check        # check the files that you changed
 hk check --all  # check all files
-hk fix          # format the files, and apply the fixes that typos and jactionlint have
+hk fix          # format the files, and apply the fixes that typos and arbitre have
 ```
 
 lychee checks only the links between the files of the repository, and their `#anchors`. It makes no network request (`offline = true` in [`lychee.toml`](./lychee.toml)): a website can limit the request rate of a CI runner, and a correct link then fails.

@@ -40,31 +40,31 @@ minimum_release_age = "3d"
 [tools]
 # The runtime and the package manager of the TypeScript workspace. package.json declares no
 # pnpm version: pnpm would download its own copy when the two disagree.
-node = "26.13.1"
-pnpm = "12.23.0"
+node = "26.15.1"
+pnpm = "12.30.1"
 
 # Git hooks. `hk.pkl` is the config.
-hk = { version = "2.15.0", workflow = "release.yml" }
+hk = { version = "2.18.0", workflow = "release.yml" }
 
 # Linters that the git hooks and CI run
+# Lints the Forgejo workflows. `.forgejo/arbitre.yaml` is the config.
+arbitre = "3.1.0"
 gitleaks = "8.30.1"
-# Lints the Forgejo workflows. `.forgejo/jactionlint.yaml` is the config.
-jactionlint = { version = "2.7.0", workflow = "release.yaml" }
 # Checks the links between the Markdown files of this repository, offline. `lychee.toml` is the
 # config.
 lychee = "0.24.2"
-# jactionlint checks each `run:` script with shellcheck when shellcheck is on PATH. The pin makes
-# the result the same on each machine.
-shellcheck = "0.11.0"
-typos = "1.52.2"
+# arbitre checks each `run:` script with shellcheck when shellcheck is on PATH. The pin makes the
+# result the same on each machine.
+shellcheck = "0.12.0"
+typos = "1.53.0"
 # commitlint needs `node` above at run time. This package brings `@commitlint/config-conventional`
 # with it, so `commitlint.config.mjs` extends that config with no dependency in package.json.
-"npm:@commitlint/cli" = "21.2.4"
+"npm:@commitlint/cli" = "21.3.0"
 
 # Browser automation for AI agents. The `agent-browser` skill in `.agents/skills/` drives it. The
 # npm package has the guides that `agent-browser skills get` prints. The binary of the GitHub
 # release (`agent-browser` in the mise registry) does not have them.
-"npm:agent-browser" = "0.45.0"
+"npm:agent-browser" = "0.45.1"
 
 [hooks]
 # Runs at the end of each `mise install`, so a fresh clone gets the git hooks and the TypeScript

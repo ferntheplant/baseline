@@ -1,6 +1,13 @@
 import { NodeServices } from "@effect/platform-node";
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, FileSystem, Option, Path, Ref } from "effect";
+import {
+  Effect,
+  FileSystem,
+  Number as EffectNumber,
+  Option,
+  Path,
+  Ref,
+} from "effect";
 
 import { condense, trim } from "./condense.ts";
 
@@ -27,7 +34,7 @@ const counted = Effect.fn("counted")(function* (file: string) {
 
   return {
     save: Effect.as(
-      Ref.update(saves, (count) => count + 1),
+      Ref.update(saves, EffectNumber.increment),
       Option.some(file)
     ),
     saves,

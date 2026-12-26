@@ -20,8 +20,8 @@
 [//:check] exit 1
 [//:check] ❯ lychee
 [//:check]   lychee – 19 files – **/*.md – lychee --no-progress .agents/skills/agent-browser/SKILL.md …
-[//:check] ❯ jactionlint
-[//:check]   jactionlint – 2 files – .forgejo/workflows/*.y*ml – jactionlint --config-file .forgejo/jactionlint.yaml --format gcc .forgejo/workflows/ci.yml …
+[//:check] ❯ arbitre
+[//:check]   arbitre – 2 files – .forgejo/workflows/*.y*ml – arbitre --config-file .forgejo/arbitre.yaml --format sarif .forgejo/workflows/ci.yml …
 [//:check] ❯ oxfmt
 [//:check]   oxfmt – 69 files – **/*.js **/*.mjs **/*.cjs **/*.ts **/*.mts **/*.cts **/*.jsx **/*.tsx **/*.mdx **/*.vue **/*.json **/*.jsonc **/*.json5 **/*.yaml **/*.yml **/*.toml **/*.md **/*.markdown **/*.html **/*.htm **/*.css **/*.scss **/*.less **/*.graphql **/*.gql **/*.handlebars **/*.hbs – oxfmt --check --no-error-on-unmatched-pattern .agents/settings.json …
 [//:check]   lychee – Issues found in 3 inputs. Find details below.
@@ -53,8 +53,8 @@
 [//:check] ⚠ gitleaks – aborted
 [//:check] ❯ typos – aborted
 [//:check] ⚠ typos – aborted
-[//:check] ❯ jactionlint – aborted
-[//:check] ⚠ jactionlint – aborted
+[//:check] ❯ arbitre – aborted
+[//:check] ⚠ arbitre – aborted
 [//:check] ❯ oxfmt – aborted
 [//:check] ⚠ oxfmt – aborted
 [//:check] 

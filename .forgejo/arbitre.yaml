@@ -1,0 +1,6 @@
+# The config of arbitre, which lints the workflows in `.forgejo/workflows/`. hk.pkl gives this
+# path to arbitre, which reads `.github/arbitre.yaml` by default.
+
+# Forgejo Actions, not GitHub Actions. arbitre then accepts a `uses:` with a full URL, which
+# Forgejo permits.
+platform: forgejo

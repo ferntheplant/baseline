@@ -25,18 +25,18 @@ minimumReleaseAge: 4320
 # "Supported Package Versions" table of its README). Ultracite's presets name each rule, and a
 # preset with a rule that the installed Oxlint lacks fails to load (BASELINE.md, "Effect").
 catalog:
-  "@effect/platform-node": 4.1.7
-  "@effect/tsgo": 0.74.1
-  "@effect/vitest": 4.1.7
-  "@types/node": 26.6.11
-  effect: 4.1.7
-  fallow: 3.52.0
-  oxfmt: 0.80.0
-  oxlint: 1.95.0
-  oxlint-tsgolint: 7.0.2009
-  typescript: 7.0.2
-  ultracite: 8.3.2
-  vite: 8.4.0
+  "@effect/platform-node": 4.2.2
+  "@effect/tsgo": 0.79.0
+  "@effect/vitest": 4.2.2
+  "@types/node": 26.6.12
+  effect: 4.2.2
+  fallow: 3.59.1
+  oxfmt: 0.84.0
+  oxlint: 1.98.0
+  oxlint-tsgolint: 7.1.2000
+  typescript: 7.1.2
+  ultracite: 8.4.1
+  vite: 8.4.5
   vitest: 5.1.2
   yaml: 2.9.1
 

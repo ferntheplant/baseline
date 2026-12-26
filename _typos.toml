@@ -4,3 +4,7 @@
 ignore-hidden = false
 # Generated files. Their hashes and package names read as spelling errors.
 extend-exclude = [".git/", "mise.lock", ".mise/locks/", "pnpm-lock.yaml"]
+
+[default.extend-words]
+# The workflow linter (jdx/arbitre), named after the French word for referee.
+arbitre = "arbitre"
