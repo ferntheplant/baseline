@@ -22,7 +22,7 @@ mise run init <name>
 
 `init` renames the `@baseline/` packages to `@<name>/`, puts the name in the [`AGENTS.md`](./AGENTS.md) heading, and replaces this README with a stub. It also deletes [`TODO.md`](./TODO.md), which is the list of work on baseline itself, and then it deletes itself. It prints the steps that come next:
 
-1. Fill in [`ABSTRACT.md`](./ABSTRACT.md) (what this project is, and what it is not), and start [`CONTEXT.md`](./CONTEXT.md) with the project's first terms.
+1. Fill in [`ABSTRACT.md`](./ABSTRACT.md) (what this project is, and what it is not), and start [`GLOSSARY.md`](./GLOSSARY.md) with the project's first terms.
 2. Record which baseline commit the repo came from: run `/rebaseline init` in Claude Code, or ask another agent to run the init step of the `rebaseline` skill. It writes `.baseline.jsonc`, which is how the repo takes baseline's later changes; see [`BASELINE.md`](./BASELINE.md#taking-upstream-changes).
 3. Rename or replace [`packages/example`](./packages/example/).
 4. Run `mise run ci`, then make the first commit and push it to a new Forgejo repo.

@@ -5,7 +5,7 @@
 | If you need | Read |
 | --- | --- |
 | What this project is | [`ABSTRACT.md`](./ABSTRACT.md) |
-| What a word means | [`CONTEXT.md`](./CONTEXT.md) |
+| What a word means | [`GLOSSARY.md`](./GLOSSARY.md) |
 | How to set up a clone, and how the tools, tasks, hooks, and CI work | [`BASELINE.md`](./BASELINE.md) |
 
 New writing goes to one of those homes from the start, and **nothing lives in two of them**.
@@ -42,4 +42,4 @@ A change is done when all of these conditions are true:
 - A real entry point reaches its production path.
 - Tests cover its success and each expected failure.
 - `mise run verify:agent` prints `verify: ok` from a clean checkout.
-- Each document that the change made false is correct again: a new term means a `CONTEXT.md` entry, and a change in what the project is or is not means an `ABSTRACT.md` edit.
+- Each document that the change made false is correct again: a new term means a `GLOSSARY.md` entry, and a change in what the project is or is not means an `ABSTRACT.md` edit.

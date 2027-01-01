@@ -63,7 +63,7 @@ A clone that a Vite+ version of baseline set up has `core.hooksPath` in its git 
 | [`packages/example/`](./packages/example/) | A sample Effect package: a service, a layer, a Schema, a typed error, and its tests |
 | [`tools/verify-agent/`](./tools/verify-agent/) | `mise run verify:agent`: the gate condensed for agents, written in Effect. Keep it. |
 | [`tools/workspace-conventions/`](./tools/workspace-conventions/) | Tests that hold each package to the shared tasks, and each version to an exact pin. Keep it. |
-| [`ABSTRACT.md`](./ABSTRACT.md), [`CONTEXT.md`](./CONTEXT.md) | What the project is, and what its words mean |
+| [`ABSTRACT.md`](./ABSTRACT.md), [`GLOSSARY.md`](./GLOSSARY.md) | What the project is, and what its words mean |
 | [`AGENTS.md`](./AGENTS.md) | Agent instructions. `CLAUDE.md` is a symlink to it. |
 | [`.agents/`](./.agents/) | Agent skills and the Claude Code hook. `.claude` is a symlink to it. |
 
@@ -227,7 +227,7 @@ agent-browser install
 
 ## Taking upstream changes
 
-Some files here are copies of files maintained somewhere else, edited in place: the skills in `.agents/skills/` that came from other repos, and, in a repo generated from baseline, every file baseline owns. Each copy records its [**base**](./CONTEXT.md), the upstream commit it was last merged from. `/rebaseline`, the [`rebaseline`](./.agents/skills/rebaseline/SKILL.md) skill, takes upstream changes as a three-way merge from that base, so a local edit survives unless upstream changed the same lines:
+Some files here are copies of files maintained somewhere else, edited in place: the skills in `.agents/skills/` that came from other repos, and, in a repo generated from baseline, every file baseline owns. Each copy records its [**base**](./GLOSSARY.md), the upstream commit it was last merged from. `/rebaseline`, the [`rebaseline`](./.agents/skills/rebaseline/SKILL.md) skill, takes upstream changes as a three-way merge from that base, so a local edit survives unless upstream changed the same lines:
 
 ```text
 /rebaseline              # in a generated repo: take baseline's changes since .baseline.jsonc's base
